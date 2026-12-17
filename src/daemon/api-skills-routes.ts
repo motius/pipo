@@ -1,16 +1,16 @@
-/**
- * Skills Room API routes (FounderOS port): the catalog the dashboard Skills
+﻿/**
+ * Skills Room API routes: the catalog the dashboard Skills
  * Room reads, plus the "describe a new skill" intake.
  *
- *   GET  /api/skills            — every stored skill (drafts included) as
+ *   GET  /api/skills            â€” every stored skill (drafts included) as
  *                                 card metadata; the Room groups by app.
- *   GET  /api/skills/:name      — one skill, whole: params, steps, match,
+ *   GET  /api/skills/:name      â€” one skill, whole: params, steps, match,
  *                                 run stats, and the generated SKILL.md the
  *                                 reader drawer renders.
- *   POST /api/skills/propose    — read-only placement proposal for the
+ *   POST /api/skills/propose    â€” read-only placement proposal for the
  *                                 intake composer (token overlap over the
  *                                 real taxonomy; see src/skills/catalog.ts).
- *   POST /api/skills/create     — writes a real draft: enabled=false,
+ *   POST /api/skills/create     â€” writes a real draft: enabled=false,
  *                                 steps=[], provenance=authored, signed by
  *                                 the same MAC every vault row carries. A
  *                                 draft is listed everywhere and runnable
@@ -31,7 +31,7 @@ import type { Skill } from '../skills/types.ts';
 /** Names the intake endpoints own; a GET :name on them must 404, not match. */
 const RESERVED_NAMES = new Set(['propose', 'create']);
 
-/** Card shape for the Room: metadata only — steps stay behind the :name fetch. */
+/** Card shape for the Room: metadata only â€” steps stay behind the :name fetch. */
 function skillToCard(s: Skill) {
   return {
     id: s.id,
@@ -56,7 +56,7 @@ export function createSkillRoutes(json: (data: unknown, status?: number) => Resp
   return {
     '/api/skills': {
       GET: () => {
-        const skills = listSkills(false); // drafts and unsigned rows included — the Room shows them honestly
+        const skills = listSkills(false); // drafts and unsigned rows included â€” the Room shows them honestly
         return json({
           skills: skills.map(skillToCard),
           total: skills.length,
@@ -84,7 +84,7 @@ export function createSkillRoutes(json: (data: unknown, status?: number) => Resp
         }
         const description = typeof body.description === 'string' ? body.description.trim() : '';
         if (description.length < 8) {
-          return json({ error: 'Describe it in a bit more detail — at least a sentence.' }, 400);
+          return json({ error: 'Describe it in a bit more detail â€” at least a sentence.' }, 400);
         }
         const rawName = typeof body.name === 'string' && body.name.trim() !== ''
           ? toKebabCase(body.name)
@@ -128,7 +128,7 @@ export function createSkillRoutes(json: (data: unknown, status?: number) => Resp
         }
 
         try {
-          // The one write: a real, signed vault row that cannot run —
+          // The one write: a real, signed vault row that cannot run â€”
           // enabled=false keeps it out of every runnable list, and the empty
           // steps give the runtime nothing to replay even if it were enabled.
           const skill = upsertSkill({

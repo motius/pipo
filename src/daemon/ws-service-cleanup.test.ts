@@ -12,10 +12,10 @@ const makeFakeSocket = (label: string) => Object.freeze({ __socket: label });
 
 describe('isVoiceStopCommand', () => {
   test('accepts stop-only voice controls without matching ordinary requests', () => {
-    expect(isVoiceStopCommand('pipo stop')).toBe(true);
-    expect(isVoiceStopCommand('HEY pipo, BE QUIET!')).toBe(true);
+    expect(isVoiceStopCommand('ignatius stop')).toBe(true);
+    expect(isVoiceStopCommand('HEY ignatius, BE QUIET!')).toBe(true);
     expect(isVoiceStopCommand('stop')).toBe(true);
-    expect(isVoiceStopCommand('pipo stop the timer')).toBe(false);
+    expect(isVoiceStopCommand('ignatius stop the timer')).toBe(false);
     expect(isVoiceStopCommand('Can you stop talking eventually?')).toBe(false);
   });
 });

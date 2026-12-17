@@ -1,6 +1,6 @@
-package main
+﻿package main
 
-// The GUI wizard (default mode on Windows/macOS): plan → progress → done,
+// The GUI wizard (default mode on Windows/macOS): plan â†’ progress â†’ done,
 // in the shared Monochrome Lab brand. All real work happens in
 // performInstall on a goroutine; the page polls getProgress.
 
@@ -25,7 +25,7 @@ func guiSupported() bool {
 //
 // No version numbers cross into the page, by design. This installer only ever
 // fetches the `latest` dist-tag, so the version is not something the user
-// chooses or can act on — two hex-ish numbers to compare are a decision they
+// chooses or can act on â€” two hex-ish numbers to compare are a decision they
 // were never given. What they need to know is the state: whether a sidecar is
 // on this machine, and whether an update is waiting.
 type wizardState struct {
@@ -34,14 +34,14 @@ type wizardState struct {
 	Detail string `json:"detail"`
 	Error  string `json:"error"`
 	// Detected says a plan actually inspected this machine. Without it the
-	// page cannot tell "no sidecar here" from "we never got to look" — and a
+	// page cannot tell "no sidecar here" from "we never got to look" â€” and a
 	// registry failure would have it report "Not installed" to someone whose
 	// sidecar is sitting right there.
 	Detected  bool `json:"detected"`
 	Installed bool `json:"installed"`
 	// NpmManaged/UpToDate/FirstInstall describe the machine, not a release.
-	// FirstInstall keeps its plan-time meaning after the install completes —
-	// "this run was the first one" — which is what the macOS done screen and
+	// FirstInstall keeps its plan-time meaning after the install completes â€”
+	// "this run was the first one" â€” which is what the macOS done screen and
 	// the autostart row are asking about.
 	NpmManaged   bool   `json:"npm_managed"`
 	UpToDate     bool   `json:"up_to_date"`
@@ -82,7 +82,7 @@ func applyOutcome(s *wizardState, out installOutcome) {
 	s.Detected = true
 	// The stage line is progress, and there is none left. Kept on the failed
 	// path (it says which step died, which is worth having beside the error);
-	// here it would leave "Installing to C:\…—" sitting under "Installed".
+	// here it would leave "Installing to C:\â€¦â€”" sitting under "Installed".
 	s.Stage, s.Detail = "", ""
 	// True on every path that gets here: we installed it, npm already had, or
 	// it was current to begin with.
@@ -93,7 +93,7 @@ func applyOutcome(s *wizardState, out installOutcome) {
 }
 
 // launchHomeSpot names, for the current OS, where the sidecar lives once
-// running, plus how to open it by hand — used in the launch-failure alert so a
+// running, plus how to open it by hand â€” used in the launch-failure alert so a
 // user of this Dock/taskbar-less app isn't left with a vanished window and no
 // pipo. Mirrors the JS `homeSpot` phrasing in the done screen.
 func launchHomeSpot() string {
@@ -158,7 +158,7 @@ func (r *wizardRun) progress() wizardState {
 
 // startPlan resolves versions on a goroutine. Bindings run ON the UI
 // thread, so doing the (up to 60s) registry fetch inline would block
-// the event loop — including the reveal-on-load that makes the window
+// the event loop â€” including the reveal-on-load that makes the window
 // visible in the first place. The page polls getProgress instead.
 func (r *wizardRun) startPlan() {
 	r.mu.Lock()
@@ -173,7 +173,7 @@ func (r *wizardRun) startPlan() {
 
 	go func() {
 		// A superseded (or overtaken-by-install) goroutine must not
-		// clobber the current phase — otherwise a double Retry can
+		// clobber the current phase â€” otherwise a double Retry can
 		// bounce a running install back to the plan screen. Call it only
 		// inside set, which holds mu.
 		stale := func() bool { return gen != r.planGen || r.started }
@@ -193,9 +193,9 @@ func (r *wizardRun) startPlan() {
 		inst, ierr := r.deps.detect()
 		if ierr != nil {
 			// Fail rather than plan. A plan we could not verify has
-			// nothing honest to put in the panel — the page would
+			// nothing honest to put in the panel â€” the page would
 			// have to either claim "not installed" or admit it is
-			// still checking, next to a live Install button — and
+			// still checking, next to a live Install button â€” and
 			// performInstall would refuse this machine anyway
 			// (flow.go returns exitOther on the same error).
 			r.set(func(s *wizardState) {
@@ -338,18 +338,18 @@ func (r *wizardRun) wait() int {
 func runWizard(registryURL string, noLaunch, autostartDefault bool) int {
 	// The wizard itself is WebView2-backed on Windows; internal/webview2
 	// prompts + waits when the runtime is missing (no-op elsewhere). The
-	// fallback must honour the same flags the wizard would have — passing a
+	// fallback must honour the same flags the wizard would have â€” passing a
 	// hardcoded `true` here once meant --no-autostart did the opposite of
 	// what it says.
 	if !webview2.Ensure() {
-		logf("WebView2 runtime unavailable — falling back to console install")
+		logf("WebView2 runtime unavailable â€” falling back to console install")
 		return runInstall(registryURL, false, noLaunch, autostartDefault)
 	}
 
 	r := newWizardRun(wizardDeps{
 		fetchLatest: func() (*pkgRelease, error) {
 			// When a bundled sidecar payload is embedded (Windows
-			// release builds), skip the npm registry entirely —
+			// release builds), skip the npm registry entirely â€”
 			// the plan phase shows the bundled version, and
 			// performInstall's bundled fast lane handles the
 			// actual install. Without this, the wizard's plan
@@ -394,12 +394,12 @@ func runWizard(registryURL string, noLaunch, autostartDefault bool) int {
 				if err := launchInstalled(res.InstallDir, res.Rel.Version, firstInstall); err != nil {
 					logf("warning: could not launch the sidecar: %v", err)
 					// A GUI user never sees the log: without this the window
-					// just closes and pipo never appears — the same
+					// just closes and pipo never appears â€” the same
 					// "nothing happened" the rest of this work fixes. Say so,
 					// and point them at where to start it by hand. Leave the
 					// window open (no Terminate) so the Launch button retries.
 					notify("pipo could not start",
-						"pipo is installed but could not be started automatically. Open it yourself — it runs in "+launchHomeSpot()+".",
+						"pipo is installed but could not be started automatically. Open it yourself â€” it runs in "+launchHomeSpot()+".",
 						true)
 					return
 				}
@@ -419,16 +419,16 @@ func runWizard(registryURL string, noLaunch, autostartDefault bool) int {
 	// would look like the installer doing nothing when double-clicked, so fall
 	// back to the console flow, which at least reports what happened.
 	if !opened {
-		logf("no window could be opened — falling back to a console install")
+		logf("no window could be opened â€” falling back to a console install")
 		return runInstall(registryURL, false, noLaunch, autostartDefault)
 	}
 
-	// The window can be closed at any time — the native X on macOS, the strip's
-	// own close button on Windows — including mid-install, since the JS
+	// The window can be closed at any time â€” the native X on macOS, the strip's
+	// own close button on Windows â€” including mid-install, since the JS
 	// disables Cancel but never the window controls.
-	// Returning here would os.Exit the process — potentially between the two
+	// Returning here would os.Exit the process â€” potentially between the two
 	// renames of the binary swap, leaving the machine with a .old and no
-	// installed binary — so let the install finish first.
+	// installed binary â€” so let the install finish first.
 	return r.wait()
 }
 
@@ -444,7 +444,7 @@ const wizardHTML = `<!doctype html>
      which would leave the hero flush against the bar. The padding and the
      column live on .pagebody, which is also the scroll container so its
      scrollbar starts below the strip (PageBodyJS keeps it keyboard-scrollable
-     — a div takes no focus of its own). */
+     â€” a div takes no focus of its own). */
   body { padding: 0; overflow: hidden; font-size: 13px; }
   .pagebody {
     height: 100%; overflow-y: auto;
@@ -486,12 +486,12 @@ const wizardHTML = `<!doctype html>
 <div class="pagebody" tabindex="-1">
   <div class="hero">
     <span class="bdrop" id="pebble"><span class="in"></span><span class="ring"></span></span>
-    <h1><span class="word">Ignatius</span> sidecar</h1>
+    <h1><span class="word">Pipo</span> sidecar</h1>
   </div>
-  <p class="sub" id="subtitle">Checking for the latest sidecar…</p>
+  <p class="sub" id="subtitle">Checking for the latest sidecarâ€¦</p>
 
   <div class="panel">
-    <div class="kv"><span class="k">Sidecar</span><span class="v" id="vStatus">…</span></div>
+    <div class="kv"><span class="k">Sidecar</span><span class="v" id="vStatus">â€¦</span></div>
     <div class="stage" id="stage"></div>
     <div class="err hidden" id="error"></div>
   </div>
@@ -516,16 +516,16 @@ const wizardHTML = `<!doctype html>
   // the version was never the user's decision to make.
   //
   // Every branch reads the CURRENT snapshot, which is why the done screen
-  // corrects itself — the plan said "Not installed", and the state that
+  // corrects itself â€” the plan said "Not installed", and the state that
   // arrives with the finished install says otherwise.
   function statusText(st) {
     // Nothing was inspected yet (or the registry never answered): "Not
     // installed" would be a claim we cannot make.
-    if (!st.detected) { return st.phase === 'failed' ? '—' : 'Checking…'; }
+    if (!st.detected) { return st.phase === 'failed' ? 'â€”' : 'Checkingâ€¦'; }
     if (st.npm_managed) { return 'Managed by ' + (st.package_manager || 'npm'); }
-    // Not "Installing…"/"Updating…": the subtitle above already says that, and
+    // Not "Installingâ€¦"/"Updatingâ€¦": the subtitle above already says that, and
     // the stage line below says which part. What must NOT appear here
-    // mid-install is the plan's "Not installed" — true until the swap lands,
+    // mid-install is the plan's "Not installed" â€” true until the swap lands,
     // and indistinguishable from the label having got stuck.
     if (st.phase === 'running') { return 'In progress'; }
     // "Updated", not "Installed", when the run replaced something: the button
@@ -547,8 +547,8 @@ const wizardHTML = `<!doctype html>
     var main = el('btnMain');
     var cancel = el('btnCancel');
     // Where pipo lives after it starts. It has no Dock/taskbar presence and
-    // no persistent window — only a menu-bar (macOS) / system-tray (Windows)
-    // icon — so a done screen that doesn't say this reads as "nothing happened".
+    // no persistent window â€” only a menu-bar (macOS) / system-tray (Windows)
+    // icon â€” so a done screen that doesn't say this reads as "nothing happened".
     var homeSpot = st.platform === 'darwin' ? 'the menu bar, at the top-right of your screen'
       : st.platform === 'windows' ? 'the system tray, near the clock'
       : 'the menu bar';
@@ -585,7 +585,7 @@ const wizardHTML = `<!doctype html>
     cancel.textContent = nothingToInstall ? 'Close' : 'Cancel';
 
     if (st.phase === 'resolving') {
-      el('subtitle').textContent = 'Checking for the latest sidecar…';
+      el('subtitle').textContent = 'Checking for the latest sidecarâ€¦';
       pebble.className = 'bdrop s-think';
       main.disabled = true;
       return;
@@ -601,7 +601,7 @@ const wizardHTML = `<!doctype html>
     }
     if (st.phase === 'running') {
       // Updating, not Installing, when the button that started it said Update.
-      el('subtitle').textContent = st.installed ? 'Updating…' : 'Installing…';
+      el('subtitle').textContent = st.installed ? 'Updatingâ€¦' : 'Installingâ€¦';
       pebble.className = 'bdrop s-think';
       main.disabled = true;
       cancel.disabled = true;
@@ -645,7 +645,7 @@ const wizardHTML = `<!doctype html>
     } else if (st.up_to_date) {
       // Menu-bar-only app: a user who re-ran the installer to "get pipo
       // back" needs a way to start it, not just a dead-end Close. Launch it.
-      el('subtitle').textContent = 'You already have the latest sidecar — it runs in ' + homeSpot + '.';
+      el('subtitle').textContent = 'You already have the latest sidecar â€” it runs in ' + homeSpot + '.';
       main.textContent = 'Launch pipo';
       main.onclick = function () { window.launchAndClose(); };
     } else {
@@ -670,7 +670,7 @@ const wizardHTML = `<!doctype html>
 </script>
 
 <!-- The chrome gets its own <script> on purpose. Everything above opens by
-     calling bindings, and a throw there would abort the rest of ITS block —
+     calling bindings, and a throw there would abort the rest of ITS block â€”
      which, under custom chrome, is a window left with no title bar at all and
      no native one to fall back on. A separate block still runs. -->
 <script>` + brand.TitlebarJS + brand.PageBodyJS + `</script>

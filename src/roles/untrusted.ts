@@ -251,6 +251,9 @@ export function dropTrustedTrailer(raw: unknown): unknown {
 const UNTRUSTED_TOOL_NAMES: ReadonlySet<string> = new Set([
   'get_clipboard',
   'read_file',
+  'search_files',
+  'web_research',
+  'self_learn',
   'desktop_snapshot',
   'desktop_find_element',
   'desktop_list_windows',
@@ -619,6 +622,7 @@ export function isUntrustedSourceTool(name: string, category: string | undefined
  */
 const TAINT_EXEMPT_TOOLS: ReadonlySet<string> = new Set([
   'read_file',
+  'search_files',
   'site_read_file',
   'site_list_files',
 ]);

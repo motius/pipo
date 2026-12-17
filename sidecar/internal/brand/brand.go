@@ -1,17 +1,17 @@
-// Package brand holds the shared Monochrome Lab styling (hosting repo's
+﻿// Package brand holds the shared Monochrome Lab styling (hosting repo's
 // DESIGN.md, Brand Book III) used by every local webview page the project
-// ships — the sidecar's connect shell, token form, settings, logs, account
+// ships â€” the sidecar's connect shell, token form, settings, logs, account
 // loading shell, and the installer's wizard. One source for the token set and
 // the Pebble so the pages can't drift from each other or from the hosted
 // dashboard, which ports the same vocabulary from the design system of record.
 //
 // Tokens mirror the dashboard's tokens.css: neutrals carry the UI, the four
 // state hues are the only chroma (AA `-tx` variants for colored text), dark
-// follows the OS. There is no data-theme toggle on these pages — the OS
+// follows the OS. There is no data-theme toggle on these pages â€” the OS
 // preference is the only input, hence plain @media blocks.
 //
 // --rule-hi is a local extension (hover borders; not in the dashboard's token
-// set — light value inherited from the old settings CSS, dark value chosen
+// set â€” light value inherited from the old settings CSS, dark value chosen
 // between --rule and --faint). If the dashboard ever grows its own --rule-hi,
 // adopt its values.
 package brand
@@ -52,14 +52,14 @@ const TokensCSS = `
   }
 `
 
-// PebbleCSS is the Pebble (the brand's circular signal lens — one per screen),
+// PebbleCSS is the Pebble (the brand's circular signal lens â€” one per screen),
 // its bloom, and the wordmark. Markup contract:
 //
 //	<span class="bdrop"><span class="in"></span><span class="ring"></span></span>
 //
 // states via s-think / s-done / s-err on .bdrop; size via inline width/height.
 //
-//	<span class="word">Ignatius</span>
+//	<span class="word">Pipo</span>
 const PebbleCSS = `
   .bdrop {
     display: block; position: relative;

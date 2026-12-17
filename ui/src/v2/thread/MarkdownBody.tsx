@@ -1,6 +1,5 @@
 import React from "react";
-import ReactMarkdown from "react-markdown";
-import remarkGfm from "remark-gfm";
+import { SafeMarkdown } from "../../components/SafeMarkdown";
 import "./MarkdownBody.css";
 
 /**
@@ -8,33 +7,33 @@ import "./MarkdownBody.css";
  * Scoped under `.v2-md` so prose styles inherit the thread bubble's
  * font, size, and line-height without fighting them. GFM enabled for
  * tables, strikethrough, task lists, autolinks.
+ *
+ * Rendering goes through SafeMarkdown: raw HTML is
+ * skipped, executable/custom URL schemes are dropped, and images render as
+ * click-to-open links instead of auto-fetching.
  */
 export function MarkdownBody({ text }: { text: string }) {
   return (
-    <div className="v2-md">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm]}
-        components={{
-          // Strip the default paragraph wrapper on single-line messages;
-          // users rarely care and the extra margin looks loose in short replies.
-          p: ({ node, ...props }) => <p className="v2-md__p" {...props} />,
-          code: ({ node, className, children, ...props }) => {
-            const isBlock = /language-/.test(className ?? "");
-            return isBlock ? (
-              <code className={`v2-md__code-block ${className ?? ""}`} {...props}>
-                {children}
-              </code>
-            ) : (
-              <code className="v2-md__code-inline" {...props}>
-                {children}
-              </code>
-            );
-          },
-          a: ({ node, ...props }) => <a className="v2-md__link" {...props} target="_blank" rel="noreferrer" />,
-        }}
-      >
-        {text}
-      </ReactMarkdown>
-    </div>
+    <SafeMarkdown
+      text={text}
+      className="v2-md"
+      components={{
+        // Strip the default paragraph wrapper on single-line messages;
+        // users rarely care and the extra margin looks loose in short replies.
+        p: ({ node, ...props }) => <p className="v2-md__p" {...props} />,
+        code: ({ node, className, children, ...props }) => {
+          const isBlock = /language-/.test(className ?? "");
+          return isBlock ? (
+            <code className={`v2-md__code-block ${className ?? ""}`} {...props}>
+              {children}
+            </code>
+          ) : (
+            <code className="v2-md__code-inline" {...props}>
+              {children}
+            </code>
+          );
+        },
+      }}
+    />
   );
 }

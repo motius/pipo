@@ -21,6 +21,8 @@ export const TOOL_ACTION_MAP: Readonly<Record<string, ActionCategory>> = Object.
   // File ops
   read_file: 'read_data',
   write_file: 'write_data',
+  edit_file: 'write_data',
+  search_files: 'read_data',
   list_directory: 'read_data',
 
   // Browser
@@ -111,10 +113,12 @@ export const TOOL_ACTION_MAP: Readonly<Record<string, ActionCategory>> = Object.
   delegate_task: 'spawn_agent',
   manage_agents: 'spawn_agent',
 
-  // Content / tasks
+  // Content / tasks / research / learning
   content_pipeline: 'write_data',
   commitments: 'write_data',
   research_queue: 'read_data',
+  web_research: 'read_data',
+  self_learn: 'write_data',
 
   // Authority
   // request_approval is the intent-gate tool; the orchestrator bypasses its

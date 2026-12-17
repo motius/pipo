@@ -19,6 +19,7 @@ import { createSTTProvider } from '../comms/voice.ts';
 import { effectiveSttForBinding, pipoVoiceCredentials } from './pipo-ai.ts';
 import { getOrCreateConversation, addMessage } from '../vault/conversations.ts';
 import { getSettingsByPrefix, setSetting } from '../vault/settings.ts';
+import { channelAllowListUsable, discordAllowList, telegramAllowList } from '../comms/channels/allow-list.ts';
 import { classifyErrorString } from '../llm/provider.ts';
 import { runWithOrigin } from '../llm/origin.ts';
 import { checkpointExecution } from '../actions/execution-scope.ts';
@@ -98,24 +99,40 @@ export class ChannelService implements Service {
       // 2. Create & register adapters from config
       const channels = this.config.channels;
 
+      // Channels are closed by default: an enabled channel whose allowed_users
+      // list is missing, empty, malformed, or names nobody valid is refused
+      // and not started. Failing open here would let anyone who finds the bot
+      // chat with pipo using the owner's tools and context.
       if (channels?.telegram?.enabled && channels.telegram.bot_token) {
-        const telegram = new TelegramAdapter(channels.telegram.bot_token, {
-          sttProvider: this.sttProvider ?? undefined,
-          allowedUsers: channels.telegram.allowed_users,
-        });
-        this.manager.register(telegram);
+        const allow = telegramAllowList(channels.telegram.allowed_users);
+        for (const problem of allow.problems) console.warn(`[ChannelService] telegram allowed_users: ${problem}`);
+        if (!channelAllowListUsable(allow)) {
+          console.error('[ChannelService] Refusing to start telegram: allowed_users must list at least one valid Telegram user ID (a positive number). Add your numeric user ID in Settings → Channels.');
+        } else {
+          const telegram = new TelegramAdapter(channels.telegram.bot_token, {
+            sttProvider: this.sttProvider ?? undefined,
+            allowedUsers: channels.telegram.allowed_users,
+          });
+          this.manager.register(telegram);
+        }
       }
 
       if (channels?.discord?.enabled && channels.discord.bot_token) {
-        // Lazy-loaded: discord.js costs ~38MB RSS, only pay it when the
-        // Discord channel is actually enabled.
-        const { DiscordAdapter } = await import('../comms/channels/discord.ts');
-        const discord = new DiscordAdapter(channels.discord.bot_token, {
-          sttProvider: this.sttProvider ?? undefined,
-          allowedUsers: channels.discord.allowed_users,
-          guildId: channels.discord.guild_id,
-        });
-        this.manager.register(discord);
+        const allow = discordAllowList(channels.discord.allowed_users);
+        for (const problem of allow.problems) console.warn(`[ChannelService] discord allowed_users: ${problem}`);
+        if (!channelAllowListUsable(allow)) {
+          console.error('[ChannelService] Refusing to start discord: allowed_users must list at least one valid Discord user ID (a quoted 17-20 digit number). Add your user ID in Settings → Channels.');
+        } else {
+          // Lazy-loaded: discord.js costs ~38MB RSS, only pay it when the
+          // Discord channel is actually enabled.
+          const { DiscordAdapter } = await import('../comms/channels/discord.ts');
+          const discord = new DiscordAdapter(channels.discord.bot_token, {
+            sttProvider: this.sttProvider ?? undefined,
+            allowedUsers: channels.discord.allowed_users,
+            guildId: channels.discord.guild_id,
+          });
+          this.manager.register(discord);
+        }
       }
 
       // 3. Set unified message handler — same brain for all channels

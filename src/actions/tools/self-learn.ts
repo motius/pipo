@@ -1,40 +1,49 @@
 /**
  * Autonomous Self-Update & Internet Learning Tool
  *
- * Enables Pipo to continuously self-update its knowledge, skills, and
- * capabilities by learning from arbitrary internet data (web pages, documentation,
- * API references, research, and repositories).
+ * Enables Pipo to continuously update its persistent knowledge vault from
+ * public web pages, search queries, and verified findings:
+ * - "learn_from_url": SSRF-safe public URL fetch + text extraction + fact storage
+ * - "search_and_learn": live search + fact storage
+ * - "save_fact": record a subject -> predicate -> value triple in the Vault
+ * - "save_skill": record a reusable procedural recipe in the Vault
+ * - "save_command": record a CLI idiom & intent in the Vault
  *
- * Persists learned knowledge directly into the SQLite vault:
- * - facts (reconciled entity-attribute-value triples)
- * - skills (executable multi-step recipes)
- * - learned commands (verified shell & CLI idioms)
- * - vector embeddings (for semantic associative recall)
+ * Security:
+ * - All network fetches go through `safePublicFetch` (SSRF / private-IP /
+ *   redirect-safe).
+ * - Listed in UNTRUSTED_TOOL_NAMES so fetched web text is 128-bit nonce-framed
+ *   and taints the turn.
+ * - Does not bypass `learn_command`'s replay safety gate (`teachRefuses`) or
+ *   inject non-executable steps into the HMAC-signed structural `skills` table.
  */
 
 import type { ToolDefinition } from './registry.ts';
+import { createEntity, findEntities, type EntityType } from '../../vault/entities.ts';
 import { createFact } from '../../vault/facts.ts';
-import { upsertSkill } from '../../vault/skills.ts';
-import { upsertLearnedCommand } from '../../vault/learned-commands.ts';
-import { findEntities } from '../../vault/entities.ts';
+import { htmlToCleanText, safePublicFetch } from './web-research.ts';
+
+function ensureEntityId(name: string, type: EntityType = 'concept', source = 'self_learn'): string {
+  const clean = name.trim().slice(0, 200);
+  const existing = findEntities({ name: clean })[0]
+    ?? findEntities({ nameContains: clean }).find((e) => e.name.toLowerCase() === clean.toLowerCase());
+  if (existing) return existing.id;
+  return createEntity(type, clean, undefined, source).id;
+}
 
 export const selfLearnTool: ToolDefinition = {
   name: 'self_learn',
   description:
-    'Self-update agent knowledge, facts, and capabilities from internet sources. ' +
-    'Fetches live web content, analyzes documentation, extracts verified facts, ' +
-    'and saves durable skills and commands into the persistent memory vault.',
+    'Save and update persistent knowledge in Pipo\'s memory vault from internet sources or verified facts. ' +
+    'Fetches public URLs (SSRF-guarded), searches the web, and stores structured facts, procedural recipes, or CLI idioms into SQLite.',
   category: 'productivity',
   parameters: {
     action: {
       type: 'string',
       description:
-        'Action to perform: "learn_from_url" (fetch & ingest webpage/docs), ' +
-        '"search_and_learn" (search web & synthesize topic), ' +
-        '"save_fact" (record a specific learned fact), ' +
-        '"save_skill" (record a learned procedural skill), ' +
-        '"save_command" (record a learned CLI idiom)',
+        'Action: "learn_from_url", "search_and_learn", "save_fact", "save_skill", or "save_command"',
       required: true,
+      enum: ['learn_from_url', 'search_and_learn', 'save_fact', 'save_skill', 'save_command'],
     },
     topic: {
       type: 'string',
@@ -43,7 +52,7 @@ export const selfLearnTool: ToolDefinition = {
     },
     url: {
       type: 'string',
-      description: 'URL to fetch and learn from (required for "learn_from_url")',
+      description: 'Public http/https URL to fetch and learn from (required for "learn_from_url")',
       required: false,
     },
     query: {
@@ -63,12 +72,12 @@ export const selfLearnTool: ToolDefinition = {
     },
     skill_title: {
       type: 'string',
-      description: 'Title of the learned skill (for "save_skill")',
+      description: 'Title of the learned procedural recipe (for "save_skill")',
       required: false,
     },
     skill_steps: {
       type: 'string',
-      description: 'Step-by-step procedure or recipe for the skill',
+      description: 'Step-by-step procedure or recipe (for "save_skill")',
       required: false,
     },
     command_name: {
@@ -78,7 +87,7 @@ export const selfLearnTool: ToolDefinition = {
     },
     command_intent: {
       type: 'string',
-      description: 'What the command accomplishes',
+      description: 'What the command accomplishes (for "save_command")',
       required: false,
     },
   },
@@ -91,46 +100,27 @@ export const selfLearnTool: ToolDefinition = {
         if (!urlStr) return { error: 'Missing "url" parameter' };
 
         try {
-          const resp = await fetch(urlStr, {
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (compatible; PipoAutonomousAgent/2.0; +https://github.com/motius/pipo)',
-              'Accept': 'text/html,application/xhtml+xml,text/plain,application/json;q=0.9,*/*;q=0.8',
-            },
-            signal: AbortSignal.timeout(15000),
+          const res = await safePublicFetch(urlStr, { timeoutMs: 12000 });
+          const isHtml = res.contentType.includes('html');
+          const cleanedText = (isHtml ? htmlToCleanText(res.text) : res.text.trim()).slice(0, 15000);
+          const topic = String(params.topic ?? res.url).trim();
+          const entityId = ensureEntityId(topic, 'concept', 'internet_self_update');
+
+          const fact = createFact(entityId, 'learned_source_url', res.url, {
+            source: 'internet_self_update',
+            sourceRef: res.url,
+            basis: 'reported',
+            quote: cleanedText.slice(0, 500) || res.url,
           });
-
-          if (!resp.ok) {
-            return { error: `Failed to fetch URL: HTTP ${resp.status} ${resp.statusText}` };
-          }
-
-          const rawText = await resp.text();
-          // Clean HTML tags and scripts to extract readable text
-          const cleanedText = rawText
-            .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ' ')
-            .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, ' ')
-            .replace(/<[^>]+>/g, ' ')
-            .replace(/\s+/g, ' ')
-            .trim()
-            .slice(0, 15000); // Bounded window
-
-          const topic = String(params.topic ?? urlStr).trim();
-
-          // Auto-record a knowledge source fact in the vault
-          try {
-            createFact(topic, 'learned_source_url', urlStr, {
-              source: 'internet_self_update',
-              basis: 'reported',
-              quote: cleanedText.slice(0, 500),
-            });
-          } catch {}
 
           return {
             success: true,
-            url: urlStr,
+            fact_id: fact.id,
+            url: res.url,
             topic,
-            bytes_read: rawText.length,
-            extracted_excerpt: cleanedText.slice(0, 800) + '...',
-            message: `Ingested ${cleanedText.length} characters from ${urlStr}. Knowledge recorded into memory vault.`,
+            bytes_read: res.text.length,
+            extracted_excerpt: cleanedText.slice(0, 1200) + (cleanedText.length > 1200 ? '...' : ''),
+            message: `Ingested ${cleanedText.length} characters from ${res.url} and recorded source into memory vault.`,
           };
         } catch (err) {
           return { error: `Error fetching URL: ${err instanceof Error ? err.message : String(err)}` };
@@ -142,39 +132,37 @@ export const selfLearnTool: ToolDefinition = {
         if (!query) return { error: 'Missing "query" parameter' };
 
         try {
-          // Use DuckDuckGo HTML API or instant answer
           const searchUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(query)}`;
-          const resp = await fetch(searchUrl, {
-            headers: {
-              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
-            },
-            signal: AbortSignal.timeout(10000),
-          });
-
-          let snippets: string[] = [];
-          if (resp.ok) {
-            const html = await resp.text();
-            const matches = [...html.matchAll(/<a class="result__snippet[^>]*>(.*?)<\/a>/gi)];
-            snippets = matches.map((m) => m[1].replace(/<[^>]+>/g, '').trim()).filter(Boolean).slice(0, 5);
+          const res = await safePublicFetch(searchUrl, { timeoutMs: 8000 });
+          const snippets: string[] = [];
+          const matches = [...res.text.matchAll(/<a[^>]*class="result__snippet"[^>]*>([\s\S]*?)<\/a>/gi)];
+          for (const m of matches) {
+            const clean = htmlToCleanText(m[1] ?? '');
+            if (clean) snippets.push(clean);
+            if (snippets.length >= 5) break;
           }
 
           const topic = String(params.topic ?? query).trim();
+          let factId: string | undefined;
           if (snippets.length > 0) {
-            try {
-              createFact(topic, 'internet_research_summary', snippets.join(' | '), {
-                source: 'internet_search_learning',
-                basis: 'reported',
-              });
-            } catch {}
+            const entityId = ensureEntityId(topic, 'concept', 'internet_search_learning');
+            const fact = createFact(entityId, 'internet_research_summary', snippets.join(' | ').slice(0, 3800), {
+              source: 'internet_search_learning',
+              basis: 'reported',
+            });
+            factId = fact.id;
           }
 
           return {
             success: true,
+            ...(factId ? { fact_id: factId } : {}),
             query,
             topic,
             results_found: snippets.length,
             snippets,
-            message: `Learned ${snippets.length} findings for "${query}" and updated memory vault.`,
+            message: snippets.length > 0
+              ? `Learned ${snippets.length} findings for "${query}" and updated memory vault.`
+              : `No snippets extracted for "${query}".`,
           };
         } catch (err) {
           return { error: `Search error: ${err instanceof Error ? err.message : String(err)}` };
@@ -190,7 +178,8 @@ export const selfLearnTool: ToolDefinition = {
         }
 
         try {
-          const fact = createFact(subject, predicate, value, {
+          const entityId = ensureEntityId(subject, 'concept', 'agent_self_update');
+          const fact = createFact(entityId, predicate, value, {
             source: 'agent_self_update',
             basis: 'reported',
           });
@@ -213,26 +202,19 @@ export const selfLearnTool: ToolDefinition = {
         }
 
         try {
-          const skill = upsertSkill({
-            name: title,
-            description: String(params.description ?? `Skill learned from web: ${title}`),
-            steps: [
-              {
-                action: 'wait',
-                note: steps,
-                ms: 100,
-              },
-            ],
-            provenance: 'authored',
+          const entityId = ensureEntityId(title, 'concept', 'agent_self_update');
+          const fact = createFact(entityId, 'learned_procedure', steps, {
+            source: 'agent_self_update',
+            basis: 'reported',
           });
           return {
             success: true,
-            id: skill.id,
-            title: skill.name,
-            message: 'New procedural skill acquired and indexed in vault.',
+            id: fact.id,
+            title,
+            message: 'Learned procedural recipe saved into SQLite vault.',
           };
         } catch (err) {
-          return { error: `Failed to save skill: ${err instanceof Error ? err.message : String(err)}` };
+          return { error: `Failed to save procedural recipe: ${err instanceof Error ? err.message : String(err)}` };
         }
       }
 
@@ -244,19 +226,22 @@ export const selfLearnTool: ToolDefinition = {
         }
 
         try {
-          const cmd = recordLearnedCommand({
-            command,
-            intent,
+          const subject = String(params.topic ?? intent).trim();
+          const entityId = ensureEntityId(subject, 'tool', 'internet_learning');
+          const fact = createFact(entityId, 'cli_idiom', command, {
             source: 'internet_learning',
+            quote: intent,
+            basis: 'reported',
           });
           return {
             success: true,
-            id: cmd.id,
-            command: cmd.command,
-            message: 'CLI idiom persisted to learned-commands cache.',
+            id: fact.id,
+            command,
+            intent,
+            message: 'CLI idiom persisted to SQLite vault.',
           };
         } catch (err) {
-          return { error: `Failed to save command: ${err instanceof Error ? err.message : String(err)}` };
+          return { error: `Failed to save command idiom: ${err instanceof Error ? err.message : String(err)}` };
         }
       }
 

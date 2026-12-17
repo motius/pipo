@@ -1,4 +1,4 @@
-/* Skills room — the FounderOS /skills experience on pipo's token system.
+﻿/* Skills room â€” the catalog/reader experience on pipo's token system.
    Composes the room kit (rk-chip, rk-drawer, rk-filterchip); the tree,
    card grid, reader overlay, and intake composer are room-specific. */
 
@@ -6,7 +6,7 @@
 .rk-skills--expanded { display: flex; flex-direction: column; }
 .rk-skills--inline { display: flex; flex-direction: column; }
 
-/* ── top bar: search + intake chip ── */
+/* â”€â”€ top bar: search + intake chip â”€â”€ */
 .rk-skills__bar {
   padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--panel2);
   flex-shrink: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
@@ -24,7 +24,7 @@
 
 .rk-skills__note { padding: 6px 14px 0; margin: 0; font-size: 10.5px; color: var(--ink3); font-family: var(--mono); letter-spacing: .02em; flex-shrink: 0; }
 
-/* ── two columns: hierarchy tree | library grid ── */
+/* â”€â”€ two columns: hierarchy tree | library grid â”€â”€ */
 .rk-skills__cols { flex: 1; min-height: 0; display: grid; grid-template-columns: 232px 1fr; }
 .rk-skills--inline .rk-skills__cols { grid-template-columns: 1fr; }
 .rk-skills__tree {
@@ -66,7 +66,7 @@
 .rk-skills__leaf-dot[data-tone="warn"] { background: var(--hold); }
 .rk-skills__leaf-dot[data-tone="fail"] { background: var(--listen); }
 
-/* ── library grid ── */
+/* â”€â”€ library grid â”€â”€ */
 .rk-skills__library { overflow-y: auto; min-height: 0; padding: 12px 14px 24px; }
 .rk-skills__section { margin-bottom: 18px; }
 .rk-skills__section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
@@ -104,7 +104,7 @@
 
 .rk-skills__empty { padding: 22px 16px; }
 
-/* ── reader overlay (FounderOS c-pop treatment) ── */
+/* â”€â”€ reader overlay â”€â”€ */
 .rk-skills__overlay {
   position: fixed; inset: 0; z-index: var(--z-palette, 50); display: flex; align-items: center; justify-content: center;
   background: rgba(0, 0, 0, 0.6); padding: 24px;
@@ -127,7 +127,7 @@
 .rk-skills__pop-close:hover { color: var(--ink); }
 .rk-skills__pop-body { overflow-y: auto; padding: 14px 18px 20px; min-height: 0; }
 
-/* ── intake composer ── */
+/* â”€â”€ intake composer â”€â”€ */
 .rk-skills__intake-chip {
   display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--rule); background: var(--raise);
   color: var(--ink2); font-family: var(--sans); font-size: 12px; padding: 6px 12px; cursor: pointer;
@@ -171,7 +171,7 @@
 .rk-skills__intake-done-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink); }
 .rk-skills__intake-done-row svg { color: var(--listen-tx); flex-shrink: 0; }
 
-/* Frontmatter block in the reader — mono, panel-toned, reads as file header. */
+/* Frontmatter block in the reader â€” mono, panel-toned, reads as file header. */
 .rk-skills__fm {
   font-family: var(--mono); font-size: 10.5px; line-height: 1.6; color: var(--ink2);
   background: var(--panel); border: 1px solid var(--rule2); border-radius: var(--corner-sm);

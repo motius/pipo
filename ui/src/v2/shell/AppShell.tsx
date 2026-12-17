@@ -865,7 +865,7 @@ function RoomSurface({ roomKey }: { roomKey: RoomKey }) {
 
 /** Live-state microcopy on the Talk hint line — the old rail's lines, verbatim. */
 const TALK_HINT: Record<VoiceState, string> = {
-  idle: "Tap the pebble, or say “Hey pipo.”",
+  idle: "Tap the pebble, or say “Hey Ignatius.”",
   listening: "Listening. Pause to send.",
   thinking: "Thinking through that…",
   speaking: "Speaking — the reply is in the thread.",

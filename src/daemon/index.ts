@@ -4536,7 +4536,7 @@ export async function startDaemon(userConfig?: Partial<DaemonConfig>): Promise<v
         pendingSummons.set(sidecarId, ctrl);
 
         if (!command) {
-          // Just "pipo" alone, "Hey pipo!" included (`wakeCommandFrom`
+          // Just "Ignatius" alone, "Hey Ignatius!" included (`wakeCommandFrom`
           // won't hand back bare punctuation): flip to listening and trigger a fresh
           // session capture on the sidecar so the user's next utterance
           // gets transcribed + run through the LLM. The session_end

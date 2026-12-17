@@ -36,6 +36,8 @@ import { SKILL_TOOLS } from './skills.ts';
 import { LEARNED_COMMAND_TOOLS } from './learned-commands.ts';
 import { WATCHER_TOOLS } from './watchers.ts';
 import { selfLearnTool } from './self-learn.ts';
+import { webResearchTool } from './web-research.ts';
+import { editFileTool, searchFilesTool } from './code-tools.ts';
 
 const terminal = new TerminalExecutor({ timeout: 30000 });
 
@@ -208,7 +210,32 @@ export function descriptorPath(fd: number): string | null {
  * then took the first 100 KB, so `read_file /proc/kcore` (a REGULAR file of
  * 140 TB) or any multi-GB file tried to allocate all of it.
  */
-function readJudgedFile(filePath: string, requested: unknown, scanOnly: boolean): string {
+function formatReadSlice(
+  content: string,
+  opts: { startLine?: number; endLine?: number; lineNumbers?: boolean },
+): string {
+  const hasRange = opts.startLine !== undefined || opts.endLine !== undefined;
+  if (!hasRange && !opts.lineNumbers) return content;
+  const lines = content.split(/\r?\n/);
+  const total = lines.length;
+  const start = Math.max(1, Math.floor(opts.startLine ?? 1));
+  const end = opts.endLine !== undefined ? Math.min(total, Math.floor(opts.endLine)) : total;
+  if (start > total) return `[File has ${total} line(s); requested start_line=${start} is past end of file]`;
+  if (end < start) return `[Invalid range: start_line=${start} > end_line=${end}]`;
+  const width = String(end).length;
+  const out: string[] = [];
+  for (let i = start; i <= end; i++) {
+    out.push(`${String(i).padStart(width, ' ')} | ${lines[i - 1] ?? ''}`);
+  }
+  return `[Lines ${start}-${end} of ${total}]\n${out.join('\n')}`;
+}
+
+function readJudgedFile(
+  filePath: string,
+  requested: unknown,
+  scanOnly: boolean,
+  sliceOpts?: { startLine?: number; endLine?: number; lineNumbers?: boolean },
+): string {
   let fd: number;
   try {
     // O_NONBLOCK so a FIFO cannot hang the daemon on open; O_NOCTTY so that if a
@@ -261,11 +288,12 @@ function readJudgedFile(filePath: string, requested: unknown, scanOnly: boolean)
       const name = scanForDaemonSecrets(content);
       if (name) return secretScanRefusal(requested, name);
     }
-    if (!truncated) return content;
+    if (!truncated) return sliceOpts ? formatReadSlice(content, sliceOpts) : content;
     // A procfs stream reports size 0 while still having bytes, so there is no
     // honest number to give for it: say what was read rather than inventing one.
     const size = Number(st.size);
-    return `${content}\n... [truncated, file is ${size > 0 ? `${size} bytes` : `over ${READ_FILE_LIMIT} bytes`}]`;
+    const body = sliceOpts ? formatReadSlice(content, sliceOpts) : content;
+    return `${body}\n... [truncated, file is ${size > 0 ? `${size} bytes` : `over ${READ_FILE_LIMIT} bytes`}]`;
   } finally {
     closeSync(fd);
   }
@@ -415,13 +443,28 @@ export const runCommandTool: ToolDefinition = {
 
 export const readFileTool: ToolDefinition = {
   name: 'read_file',
-  description: 'Read the contents of a file from disk. Returns the file content as text. Optionally specify a "target" sidecar to read from a remote machine.',
+  description: 'Read the contents of a file from disk (optionally sliced by start_line/end_line with line numbers). Optionally specify a "target" sidecar to read from a remote machine.',
   category: 'file-ops',
   parameters: {
     path: {
       type: 'string',
       description: 'The absolute or relative path to the file to read',
       required: true,
+    },
+    start_line: {
+      type: 'number',
+      description: 'Optional 1-indexed start line to slice from',
+      required: false,
+    },
+    end_line: {
+      type: 'number',
+      description: 'Optional 1-indexed inclusive end line to slice to',
+      required: false,
+    },
+    line_numbers: {
+      type: 'boolean',
+      description: 'Prepend 1-indexed line numbers (automatically enabled when start_line/end_line is set)',
+      required: false,
     },
     target: {
       type: 'string',
@@ -437,9 +480,20 @@ export const readFileTool: ToolDefinition = {
     // same files, and a routed path is judged by spelling.
     const verdict = secretVerdict(params);
     if (verdict.refusal) return verdict.refusal;
+    const sliceOpts = (params.start_line !== undefined || params.end_line !== undefined || params.line_numbers === true)
+      ? {
+          startLine: params.start_line !== undefined ? Number(params.start_line) : undefined,
+          endLine: params.end_line !== undefined ? Number(params.end_line) : undefined,
+          lineNumbers: params.line_numbers === true || params.start_line !== undefined || params.end_line !== undefined,
+        }
+      : undefined;
     const target = (params.target as string | undefined) || autoTargetForCapability('filesystem');
     if (target) {
-      return routeToSidecar(target, 'read_file', { path: params.path }, 'filesystem');
+      const res = await routeToSidecar(target, 'read_file', { path: params.path }, 'filesystem');
+      if (sliceOpts && typeof res === 'string' && !res.startsWith('Error:')) {
+        return formatReadSlice(res, sliceOpts);
+      }
+      return res;
     }
 
     if (isNoLocalTools()) return LOCAL_DISABLED_MSG;
@@ -465,7 +519,7 @@ export const readFileTool: ToolDefinition = {
     // A file that may hold the daemon's environment is returned only if its
     // bytes do not assign one of its credentials; readJudgedFile decides that
     // from what it actually reads.
-    return readJudgedFile(filePath, params.path, verdict.scanOnly);
+    return readJudgedFile(filePath, params.path, verdict.scanOnly, sliceOpts);
   },
 };
 
@@ -1787,6 +1841,9 @@ export const BUILTIN_TOOLS: ToolDefinition[] = [
   ...SKILL_TOOLS,
   ...LEARNED_COMMAND_TOOLS,
   ...WATCHER_TOOLS,
+  webResearchTool,
+  editFileTool,
+  searchFilesTool,
   selfLearnTool,
 ];
 

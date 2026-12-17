@@ -15,11 +15,11 @@
   padding: 10px 14px;
   background: var(--paper-2);
   border: 1px solid var(--rule);
-  border-radius: 14px;
+  border-radius: 16px;
   max-width: 720px;
   margin: 0 auto;
   width: 100%;
-  box-shadow: 0 1px 3px rgba(44, 40, 34, 0.03);
+  box-shadow: var(--sh-sm);
   transition: background var(--dur-fast) var(--ease-out),
               border-color var(--dur-fast) var(--ease-out),
               box-shadow var(--dur-fast) var(--ease-out);
@@ -27,8 +27,8 @@
 
 .v2-composer__wrap:focus-within {
   background: var(--paper);
-  border-color: var(--ink);
-  box-shadow: 0 1px 4px rgba(44, 40, 34, 0.06);
+  border-color: color-mix(in srgb, var(--listen) 65%, var(--rule));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--listen) 16%, transparent), var(--sh-sm);
 }
 
 .v2-composer__input {
@@ -94,7 +94,7 @@
 }
 
 .v2-composer__send:hover:not(:disabled) {
-  background: #A62F22;
+  background: color-mix(in srgb, var(--accent) 84%, black);
 }
 
 .v2-composer__send--stop {

@@ -155,8 +155,8 @@ export function IndexSidebar({
       {/* Expanded */}
       <div className="rs-full">
         <div className="rs-brand">
-          <div className="lg"><div className="r" /></div>
-          <span className="w">Ignatius</span>
+          <div className="lg" aria-hidden="true"><div className="r" /></div>
+          <span className="w">pipo</span>
         </div>
         {ROWS.map((row, i) => {
           if (row.kind === "heading") return <div className="rs-gh" key={`h${i}`}>{row.label}</div>;

@@ -230,3 +230,121 @@ export function countVectors(): number {
   const row = db.prepare('SELECT COUNT(*) as count FROM vectors').get() as { count: number };
   return row.count;
 }
+
+export const LOCAL_VECTOR_MODEL = 'local-char3-word-v1';
+const LOCAL_VECTOR_DIMS = 256;
+
+const LOCAL_STOPWORDS = new Set([
+  'a', 'an', 'and', 'are', 'as', 'at', 'be', 'by', 'do', 'does', 'for', 'from',
+  'has', 'have', 'he', 'her', 'his', 'how', 'i', 'in', 'is', 'it', 'its', 'me',
+  'my', 'no', 'not', 'of', 'on', 'or', 'our', 'she', 'so', 'that', 'the', 'their',
+  'them', 'there', 'they', 'this', 'to', 'us', 'was', 'we', 'were', 'what', 'when',
+  'where', 'which', 'who', 'why', 'will', 'with', 'you', 'your',
+]);
+
+function fnv1aHash(str: string, seed = 2166136261): number {
+  let h = seed >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h;
+}
+
+function addHashedFeature(vec: Float32Array, feature: string, weight: number): void {
+  const h = fnv1aHash(feature);
+  const idx = h % vec.length;
+  const sign = ((h >>> 31) & 1) === 0 ? 1 : -1;
+  vec[idx] = vec[idx]! + sign * weight;
+}
+
+/**
+ * Deterministic, zero-dependency local semantic embedding using signed feature
+ * hashing over normalized words, morphological prefixes, and character 3-grams.
+ * Catches fuzzy/morphological matches (e.g. "deploying" <-> "deployment") in <0.1ms.
+ */
+export function embedTextLocal(text: string, dims: number = LOCAL_VECTOR_DIMS): Float32Array {
+  const vec = new Float32Array(dims);
+  const normalized = text
+    .normalize('NFKD')
+    .toLowerCase()
+    .replace(/\p{M}/gu, '')
+    .replace(/_/g, ' ');
+  const tokens = normalized.match(/[\p{L}\p{N}]+/gu) ?? [];
+  let hasContent = false;
+
+  for (const token of tokens) {
+    if (token.length <= 1 || LOCAL_STOPWORDS.has(token)) continue;
+    hasContent = true;
+    addHashedFeature(vec, `w:${token}`, 2.0);
+    if (token.length >= 5) {
+      addHashedFeature(vec, `p:${token.slice(0, 5)}`, 1.4);
+    }
+    const padded = `#${token}#`;
+    for (let i = 0; i + 3 <= padded.length; i++) {
+      addHashedFeature(vec, `c:${padded.slice(i, i + 3)}`, 0.7);
+    }
+  }
+
+  if (!hasContent) return vec;
+
+  let norm = 0;
+  for (let i = 0; i < vec.length; i++) {
+    norm += vec[i]! * vec[i]!;
+  }
+  norm = Math.sqrt(norm);
+  if (norm > 0) {
+    for (let i = 0; i < vec.length; i++) {
+      vec[i] = vec[i]! / norm;
+    }
+  }
+  return vec;
+}
+
+/**
+ * Store a deterministic local vector embedding for a vault fact.
+ */
+export function indexFactVector(
+  factId: string,
+  subjectName: string,
+  predicate: string,
+  object: string,
+  scope?: string,
+): void {
+  const text = [subjectName, predicate.replace(/_/g, ' '), object, scope].filter(Boolean).join(' ');
+  const vec = embedTextLocal(text);
+  let hasSignal = false;
+  for (let i = 0; i < vec.length; i++) {
+    if (vec[i] !== 0) {
+      hasSignal = true;
+      break;
+    }
+  }
+  if (!hasSignal) return;
+  storeVector('fact', factId, vec, LOCAL_VECTOR_MODEL);
+}
+
+/**
+ * Search stored fact vectors semantically using local feature-hashed embeddings.
+ */
+export function searchSemanticFacts(
+  query: string,
+  opts?: { limit?: number; minScore?: number },
+): Array<{ factId: string; similarity: number }> {
+  const vec = embedTextLocal(query);
+  let hasSignal = false;
+  for (let i = 0; i < vec.length; i++) {
+    if (vec[i] !== 0) {
+      hasSignal = true;
+      break;
+    }
+  }
+  if (!hasSignal) return [];
+  const matches = findSimilar(vec, opts?.limit ?? 10, {
+    minScore: opts?.minScore ?? 0.35,
+    model: LOCAL_VECTOR_MODEL,
+  });
+  return matches
+    .filter((m) => m.ref_type === 'fact')
+    .map((m) => ({ factId: m.ref_id, similarity: m.similarity }));
+}

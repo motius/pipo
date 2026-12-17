@@ -197,6 +197,7 @@ const INERT_TOOLS: ReadonlySet<string> = new Set([
   // install with a filesystem sidecar these return the remote's reply rather
   // than a local status, which is why `inert` is defined by aimability.
   'write_file',
+  'edit_file',
   'set_clipboard',
   // Hostname/platform/arch/cpu/version. Routed to a sidecar when one is
   // paired, so "generated locally" is not always true -- but the model
@@ -440,6 +441,9 @@ const FRAMED_ACTORS: ReadonlySet<string> = new Set([
   'desktop_click',
   'desktop_launch_app',
   'desktop_focus_window',
+  // self_learn fetches external URLs (so it is framed + tainting) AND writes
+  // to the vault; keep it out of the I1 perception auto-restore set.
+  'self_learn',
 ]);
 
 /**

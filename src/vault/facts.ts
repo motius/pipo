@@ -4,6 +4,7 @@ import { findEntities } from './entities.ts';
 import { reconcileFacts } from './fact-schema.ts';
 import { syncUserProfileFactCorrection } from './user-profile.ts';
 import { appliesAt, isSingleValued, predicateKey, valueKey, samePeriod, type FactRow, type FactBasis } from './fact-policy.ts';
+import { deleteVectors, indexFactVector } from './vectors.ts';
 
 export interface FactEvidence {
   id: string; fact_id: string; source: string | null; source_ref: string | null;
@@ -76,7 +77,7 @@ function resolveConfirmed(row: FactRow): void {
 export function createFact(subject_id: string, predicate: string, object: string, options: FactOptions = {}): Fact {
   subject_id = factText(subject_id, 'subject_id', 200);
   predicate = factText(predicate, 'predicate', 200); object = factText(object, 'object'); validate(options);
-  return getDb().transaction(() => {
+  const created = getDb().transaction(() => {
     const key = predicateKey(predicate), value = valueKey(predicate, object), scope = options.scope?.trim() ?? '';
     const from = options.validFrom ?? null, to = options.validTo ?? null, now = Date.now();
     const existing = getDb().query<FactRow, [string, string, string, string, number | null, number | null]>(`SELECT * FROM facts
@@ -99,6 +100,13 @@ export function createFact(subject_id: string, predicate: string, object: string
     reconcileFacts(getDb(), subject_id, key, scope);
     return getFact(id)!;
   }).immediate();
+  try {
+    const entity = getDb().query<{ name: string }, [string]>('SELECT name FROM entities WHERE id = ?').get(subject_id);
+    indexFactVector(created.id, entity?.name ?? subject_id, created.predicate, created.object, created.scope);
+  } catch {
+    // Vector indexing is best-effort and must never fail fact creation.
+  }
+  return created;
 }
 export function getFact(id: string): Fact | null {
   const row = getDb().query<FactRow, [string]>('SELECT * FROM facts WHERE id = ?').get(id);
@@ -160,11 +168,15 @@ export function updateFact(id: string, updates: Partial<Pick<Fact, 'predicate' |
   }).immediate();
 }
 export function deleteFact(id: string): boolean {
-  return getDb().transaction(() => {
+  const deleted = getDb().transaction(() => {
     const fact = getFact(id); if (!fact) return false;
     getDb().run('DELETE FROM facts WHERE id = ?', [id]);
     reconcileFacts(getDb(), fact.subject_id, fact.predicate_key, fact.scope); return true;
   }).immediate();
+  if (deleted) {
+    try { deleteVectors('fact', id); } catch { /* best-effort */ }
+  }
+  return deleted;
 }
 export function verifyFact(id: string, reason = 'Explicit fact confirmation'): Fact {
   return getDb().transaction(() => {

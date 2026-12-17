@@ -1,4 +1,4 @@
-/* Room-centric shell — Brand Book III "Monochrome Lab".
+﻿/* Room-centric shell â€” Brand Book III "Monochrome Lab".
    The Inversion: rooms own the surface, the conversation is summoned.
    Ported from pipo-room-00-shell-now.html. Tokens come from
    tokens.css (global, theme-aware via data-theme on <html>). */
@@ -19,7 +19,7 @@
 }
 .rshell.slim { grid-template-columns: 64px 1fr; }
 
-/* ───────────────────────── Index sidebar ───────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Index sidebar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .rs-side {
   grid-area: side;
   background: var(--panel);
@@ -112,7 +112,7 @@
 .rs-peek button:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
 .rs-peek button .rs-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
 
-/* ───────────────────────── Top bar ───────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Top bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .rs-top {
   grid-area: top; display: flex; align-items: center; gap: 10px;
   padding: 0 16px; border-bottom: 1px solid var(--rule); background: var(--panel2);
@@ -163,7 +163,7 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
 .rs-main { grid-area: main; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .rs-main > .rs-surface { flex: 1 1 auto; min-height: 0; }
 
-/* ───────────────────────── Surface (Now) ───────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Surface (Now) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .rs-surface {
   grid-area: main; padding: 16px 18px; overflow: auto; position: relative;
   display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: start;
@@ -211,7 +211,7 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
 .rs-vit .v .n { font-size: 15px; font-weight: 700; margin-top: 3px; color: var(--ink); }
 .rs-vit .v .n span { font-size: 10px; color: var(--ink3); font-weight: 500; }
 
-/* async room-data widget summary (goals / workflows / memory / usage / …) */
+/* async room-data widget summary (goals / workflows / memory / usage / â€¦) */
 .rs-wstat { padding: 13px 14px 15px; }
 .rs-wstat-n { font-size: 25px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--ink); font-variant-numeric: tabular-nums; }
 .rs-wstat-n span { font-size: 12px; font-weight: 500; letter-spacing: 0; color: var(--ink3); font-variant-numeric: normal; }
@@ -227,7 +227,7 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
 
 .rs-surface.dim .rs-wid { opacity: .45; filter: saturate(.6); pointer-events: none; }
 
-/* Now — arrange / edit mode */
+/* Now â€” arrange / edit mode */
 .rs-surface.editing .rs-wid { border-style: dashed; border-color: var(--ink3); box-shadow: none; cursor: grab; }
 .rs-surface.editing .rs-wid:active { cursor: grabbing; }
 /* hide the header's room-link while editing so the toolbar (top-right) is clear */
@@ -260,7 +260,7 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
 .rs-catalog-foot button:hover { color: var(--ink); }
 @media (max-width: 860px) { .rs-catalog { grid-column: span 1; } .rs-catalog-grid { grid-template-columns: 1fr; } }
 
-/* ───────────────────────── Docked pebble ───────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Docked pebble â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .rs-peb {
   position: fixed; right: 18px; bottom: 16px; z-index: var(--z-rail);
   display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -296,7 +296,7 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
 .rshell[data-state="muted"]     .gdrop.live { border: 1px dashed rgba(148,163,184,.85); background: rgba(30,41,59,.38); }
 .rshell[data-state="muted"]     .gdrop.live .in { opacity: 1; background: linear-gradient(135deg, transparent 46.5%, rgba(148,163,184,.75) 46.5% 53.5%, transparent 53.5%); }
 
-/* ───────────────────────── Talk panel ───────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Talk panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .rs-talk {
   position: fixed; right: 16px; bottom: 70px; width: 372px; max-width: calc(100vw - 32px);
   top: 60px; z-index: var(--z-palette); display: flex; flex-direction: column;
@@ -327,7 +327,7 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
 .rs-talk .vu i { width: 2.5px; background: var(--ink3); border-radius: 1px; transition: height .1s linear; }
 .rshell[data-state="listening"] .rs-talk .vu i { background: var(--listen); }
 
-/* ───────────────────────── responsive + a11y ───────────────────────── */
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ responsive + a11y â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 @media (max-width: 860px) {
   .rshell { grid-template-columns: 64px 1fr; }
   .rshell.slim { grid-template-columns: 64px 1fr; }
@@ -350,3 +350,188 @@ button.rs-chip:hover { color: var(--ink); border-color: var(--ink3); }
   text-transform: none; letter-spacing: 0; font-size: 10.5px;
   max-width: 320px; overflow: hidden; text-overflow: ellipsis; display: inline-block;
 }
+
+/* â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+   "INK & EMBER" SIGNATURE SHELL
+   Layered over the room-centric base above: editorial serif titles, an orbit
+   brand mark, an ember signal spine, warm plum surfaces. Every colour flows
+   from theme tokens so light and console stay coherent.
+   â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+
+.rshell {
+  background:
+    radial-gradient(1100px 520px at -8% -12%, color-mix(in srgb, var(--listen) 9%, transparent), transparent 60%),
+    radial-gradient(900px 560px at 108% 112%, color-mix(in srgb, var(--speak) 10%, transparent), transparent 62%),
+    var(--bg);
+  font-family: var(--sans);
+}
+.rs-side {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--listen) 7%, transparent), transparent 26%),
+    linear-gradient(180deg, transparent 62%, color-mix(in srgb, var(--speak) 7%, transparent)),
+    var(--panel);
+  border-right: 1px solid var(--rule);
+  box-shadow: inset -1px 0 0 color-mix(in srgb, var(--ink) 4%, transparent);
+  position: relative;
+}
+.rs-side::after {
+  content: "";
+  position: absolute; top: 0; right: -1px; width: 1px; height: 42%;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--listen) 65%, transparent));
+  pointer-events: none; opacity: .8;
+}
+.rs-brand { gap: 10px; padding: 4px 10px 14px; }
+.rs-brand .lg { width: 22px; height: 22px; }
+.rs-brand .lg .r { border: 1.5px solid color-mix(in srgb, var(--ink) 82%, transparent); }
+.rs-brand .lg::before {
+  content: "";
+  position: absolute; inset: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #FFD9C9, var(--listen) 62%, color-mix(in srgb, var(--listen) 60%, #000));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--listen) 55%, transparent);
+}
+.rs-brand .lg::after {
+  content: "";
+  position: absolute; top: -2px; right: 0; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--speak);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--speak) 70%, transparent);
+}
+.rs-brand .w {
+  font-family: var(--display); font-style: italic; font-weight: 600;
+  font-size: 22px; letter-spacing: -.03em; line-height: 1; color: var(--ink);
+}
+.rs-gh {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 8.5px; letter-spacing: .2em; padding: 14px 10px 5px;
+}
+.rs-gh::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--rule2), transparent); }
+.rs-item {
+  position: relative; border-radius: 9px; padding: 7px 10px;
+  font-size: 12.5px; letter-spacing: -.005em;
+}
+.rs-item:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rs-item.on {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--listen) 15%, transparent), color-mix(in srgb, var(--raise) 75%, transparent));
+  color: var(--ink); font-weight: 600;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--listen) 20%, transparent), var(--sh-sm);
+}
+.rs-item.on::before {
+  content: "";
+  position: absolute; left: -9px; top: 6px; bottom: 6px; width: 3px; border-radius: 0 3px 3px 0;
+  background: var(--listen);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--listen) 60%, transparent);
+}
+.rs-item kbd { font-size: 8px; color: var(--faint); border: 1px solid var(--rule2); border-radius: 5px; padding: 1px 4px; }
+.rs-badge.amber { background: color-mix(in srgb, var(--hold) 20%, transparent); color: var(--hold-tx); }
+.rs-badge.red { background: color-mix(in srgb, var(--listen) 20%, transparent); color: var(--listen-tx); }
+.rs-clps { border-top: 1px solid var(--rule2); color: var(--ink3); letter-spacing: .04em; }
+.rs-clps:hover { color: var(--listen-tx); }
+.rs-ct { border-radius: 11px; }
+.rs-ct.on {
+  background: color-mix(in srgb, var(--listen) 14%, var(--raise));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--listen) 26%, transparent);
+}
+.rs-peek {
+  background: color-mix(in srgb, var(--raise) 94%, transparent);
+  border: 1px solid var(--rule); border-radius: 14px;
+  box-shadow: var(--sh-lg);
+}
+
+/* Top bar */
+.rs-top {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--panel2) 92%, var(--panel)), color-mix(in srgb, var(--panel) 88%, var(--bg)));
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+}
+.rs-top::after {
+  content: "";
+  position: absolute; left: 0; bottom: -1px; height: 1px; width: min(340px, 48%);
+  background: linear-gradient(90deg, var(--listen), color-mix(in srgb, var(--speak) 80%, transparent) 55%, transparent);
+  opacity: .9; pointer-events: none;
+}
+.rs-top .rm {
+  font-family: var(--display); font-weight: 600; font-size: 19px; letter-spacing: -.02em;
+  color: var(--ink); display: inline-flex; align-items: center; gap: 9px;
+}
+.rs-top .rm::before {
+  content: "";
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--listen);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--listen) 70%, transparent);
+}
+.rs-top.off .rm::before { background: var(--faint); box-shadow: none; }
+.rs-abtn { border-radius: 8px; background: var(--raise); border-color: var(--rule); }
+.rs-abtn.on { background: var(--listen-tx); color: var(--accent-ink); border-color: transparent; }
+.rs-chip {
+  background: color-mix(in srgb, var(--raise) 62%, transparent);
+  border-color: var(--rule); border-radius: 999px; color: var(--ink3);
+  padding: 4px 10px;
+  transition: border-color .15s var(--ease), color .15s var(--ease), background .15s var(--ease);
+}
+button.rs-chip:hover { border-color: color-mix(in srgb, var(--listen) 55%, var(--rule)); color: var(--ink); }
+.rs-bell .bb { border-radius: 999px; padding: 4px 9px; }
+.rs-bell .bn { background: var(--listen-tx); color: var(--accent-ink); box-shadow: 0 0 0 2px var(--panel); }
+
+/* Surfaces & widgets */
+.rs-main { background: transparent; }
+.rs-surface {
+  padding: 18px 20px; gap: 16px;
+  background:
+    radial-gradient(760px 380px at 100% -10%, color-mix(in srgb, var(--speak) 6%, transparent), transparent 62%),
+    radial-gradient(640px 340px at 0% 0%, color-mix(in srgb, var(--listen) 5%, transparent), transparent 58%);
+}
+.rs-surface.rs-room { background: transparent; }
+.rs-wid {
+  border-radius: 16px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--raise) 94%, var(--listen) 3%), var(--raise) 46%);
+  border: 1px solid var(--rule);
+  box-shadow: var(--sh-sm);
+  transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+}
+.rs-wid:hover { border-color: color-mix(in srgb, var(--ink) 16%, var(--rule)); box-shadow: var(--sh-md); }
+.rs-ch {
+  padding: 11px 15px; font-size: 9px; letter-spacing: .16em; color: var(--ink3);
+  border-bottom: 1px solid var(--rule2);
+}
+.rs-ch::before {
+  content: "";
+  width: 5px; height: 5px; border-radius: 50%; flex-shrink: 0;
+  background: var(--listen);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--listen) 55%, transparent);
+}
+.rs-ch.hold { color: var(--hold-tx); }
+.rs-ch.hold::before { background: var(--hold); box-shadow: 0 0 8px color-mix(in srgb, var(--hold) 55%, transparent); }
+.rs-ch .lnk { letter-spacing: .06em; }
+.rs-ch .lnk:hover { color: var(--listen-tx); }
+.rs-row:hover { background: color-mix(in srgb, var(--listen) 4%, transparent); }
+.rs-apr .b1 { background: var(--listen-tx); color: var(--accent-ink); border-radius: 8px; }
+.rs-apr .b2 { border-radius: 8px; }
+.rs-wstat-n { font-family: var(--display); font-weight: 600; letter-spacing: -.03em; font-size: 27px; }
+
+/* Docked pebble â€” ember orb */
+.gdrop {
+  background: color-mix(in srgb, var(--listen) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--listen) 55%, transparent);
+  box-shadow: inset 1.5px 1.5px 2px color-mix(in srgb, var(--ink) 22%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--listen) 45%, transparent);
+}
+.rs-peb:hover .gdrop { box-shadow: inset 1.5px 1.5px 2px color-mix(in srgb, var(--ink) 22%, transparent), 0 8px 24px -4px color-mix(in srgb, var(--listen) 60%, transparent); }
+.rshell[data-state="listening"] .gdrop.live .in { background: radial-gradient(circle, color-mix(in srgb, var(--listen) 95%, transparent), color-mix(in srgb, var(--listen) 30%, transparent) 55%, transparent 72%); }
+.rshell[data-state="speaking"] .gdrop.live .in { background: radial-gradient(circle, var(--speak), color-mix(in srgb, var(--speak) 42%, transparent) 48%, transparent 72%); }
+.rshell[data-state="asking"] .gdrop.live .in { background: radial-gradient(circle, color-mix(in srgb, var(--hold) 92%, transparent), color-mix(in srgb, var(--hold) 26%, transparent) 55%, transparent 72%); }
+@keyframes rs-askGlow {
+  0%, 100% { box-shadow: inset 1.5px 1.5px 2px color-mix(in srgb, var(--ink) 22%, transparent), 0 0 0 0 color-mix(in srgb, var(--hold) 50%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--listen) 45%, transparent); }
+  50% { box-shadow: inset 1.5px 1.5px 2px color-mix(in srgb, var(--ink) 22%, transparent), 0 0 0 7px color-mix(in srgb, var(--hold) 0%, transparent), 0 6px 18px -4px color-mix(in srgb, var(--listen) 45%, transparent); }
+}
+.rs-peb .rs-stl { letter-spacing: .16em; }
+
+/* Talk panel â€” deep plum glass with an ember edge */
+.rs-talk {
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--raise) 90%, transparent);
+  border: 1px solid color-mix(in srgb, var(--listen) 20%, var(--rule));
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent), var(--sh-lg);
+  -webkit-backdrop-filter: blur(22px) saturate(1.25);
+  backdrop-filter: blur(22px) saturate(1.25);
+}
+.rs-talk .th { padding: 13px 16px; border-bottom: 1px solid var(--rule2); }
+.rs-talk .th .tt { font-family: var(--display); font-weight: 600; font-size: 16px; letter-spacing: -.01em; }
+:root[data-theme="light"] .rs-talk { background: color-mix(in srgb, var(--raise) 96%, transparent); }

@@ -271,7 +271,7 @@ const WIDGETS: Record<string, WidgetDef> = {
       const a = agentRows(live);
       return (<><WHeader label="right now" room="agents" />
         {a.length ? a.map((x) => <Row key={x.name} dot={x.running ? "var(--speak)" : "var(--faint)"} room="agents" tm={rel(x.ts)}><b>{x.name}</b> · {x.what}</Row>)
-          : <Empty>Nothing running yet. Say <b>“Hey pipo”</b> and hand it something, or start in <b>Workflows</b>.</Empty>}</>);
+          : <Empty>Nothing running yet. Say <b>“Hey Ignatius”</b> and hand it something, or start in <b>Workflows</b>.</Empty>}</>);
     },
   },
   waiting: {

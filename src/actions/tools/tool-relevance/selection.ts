@@ -78,7 +78,7 @@ export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
   {
     tools: ['browser_navigate', 'browser_snapshot', 'browser_click', 'browser_type',
       'browser_hover', 'browser_press_key', 'browser_scroll', 'browser_screenshot',
-      'browser_upload_file', 'browser_evaluate'],
+      'browser_upload_file', 'browser_evaluate', 'web_research'],
     words: ['url', 'web', 'website', 'webpage', 'page', 'browse', 'browser', 'article',
       'link', 'online', 'google', 'search', 'internet', 'site', 'blog', 'news',
       'research', 'summarise', 'summarize', 'competitor', 'landscape', 'dashboard',
@@ -87,7 +87,7 @@ export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
       // was added; see selection.test.ts "realistic browse asks".
       'visit', 'navigate', 'hover', 'scroll', 'form', 'homepage', 'look up', 'lookup',
       'price', 'weather', 'forecast', 'flight', 'recipe', 'shop', 'buy', 'reddit',
-      'youtube', 'gmail', 'wikipedia'],
+      'youtube', 'gmail', 'wikipedia', 'arxiv', 'paper', 'academic'],
     patterns: [URL_RE, DOMAIN_RE],
   },
   {
@@ -110,8 +110,9 @@ export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
       'service', 'check', 'status', 'deploy'],
   },
   {
-    tools: ['read_file', 'list_directory', 'write_file'],
-    words: ['file', 'folder', 'directory', 'read', 'write', 'save', 'disk', 'path', 'download'],
+    tools: ['read_file', 'list_directory', 'write_file', 'edit_file', 'search_files'],
+    words: ['file', 'folder', 'directory', 'read', 'write', 'edit', 'patch', 'replace',
+      'grep', 'find', 'search', 'save', 'disk', 'path', 'download', 'code', 'refactor'],
     patterns: [PATH_RE],
   },
   {
@@ -175,6 +176,11 @@ export const TRIGGER_GROUPS: readonly TriggerGroup[] = [
   {
     tools: ['research_queue'],
     words: ['research', 'queue', 'queued', 'investigate'],
+  },
+  {
+    tools: ['self_learn'],
+    words: ['self_learn', 'memory vault', 'save fact', 'save skill', 'save command',
+      'ingest', 'knowledge', 'fact'],
   },
   {
     // Registered only when `sites.enabled`. Without a group these eight were

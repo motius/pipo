@@ -197,7 +197,7 @@ export type VoiceCallbacks = {
    *  "pipo". UI uses it to suppress the wake-word recognizer for the
    *  duration of the playback so TTS doesn't self-trigger via mic echo.
    *  `containsStop` — the sentence contains a spoken stop phrase
-   *  ("pipo, stop"), so the UI must also suppress its stop-phrase
+   *  ("ignatius, stop"), so the UI must also suppress its stop-phrase
    *  bypass or the echo cancels the playback. */
   onTTSStart: (requestId: string, containsWake: boolean, containsStop?: boolean) => void;
   /** Mid-turn flip: a later sentence in the same turn contains "pipo"

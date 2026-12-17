@@ -5,10 +5,10 @@ package main
 // Strategy: continuous mic capture + VAD-driven segmentation. Each speech
 // segment (roughly one phrase the user said) is streamed to the daemon as
 // an `audio.wake_segment` event. The daemon transcribes via the existing
-// STT provider and word-searches the transcript for "pipo". Catching
+// STT provider and word-searches the transcript for "Ignatius". Catching
 // the wake via STT (rather than openwakeword + ONNX runtime) means:
 //   - No new native deps to bundle per platform
-//   - Naturally handles "any phrase containing pipo" (the user's ask)
+//   - Naturally handles "any phrase containing Ignatius" (the user's ask)
 //   - Reuses 100% of the STT infrastructure
 //
 // Trade-off vs. native wake-word: latency = silence-cutoff (~1 s) + STT
@@ -19,7 +19,7 @@ package main
 // Suppression: WakeListener.Pause() releases the mic device entirely so
 // the summon-hotkey session capture can grab it without contention.
 // Resume() restarts the continuous capture once the session ends. The
-// daemon also gates wake_segment processing during TTS playback so pipo
+// daemon also gates wake_segment processing during TTS playback so Ignatius
 // saying his own name doesn't re-trigger the loop.
 //
 // Three independent reasons the mic can be off, deliberately kept apart:
@@ -40,7 +40,7 @@ import (
 )
 
 // WakeListenerOpts tunes the wake-word listener's segmentation. Defaults
-// favor catching brief utterances ("pipo") over avoiding false segments,
+// favor catching brief utterances ("Ignatius") over avoiding false segments,
 // since the daemon's transcript word-search filters out non-wake speech
 // for free.
 type WakeListenerOpts struct {
@@ -53,7 +53,7 @@ type WakeListenerOpts struct {
 
 // DefaultWakeListenerOpts — tuned for typical desktop mics with
 // responsiveness as the priority. Silence cutoff is aggressive (350 ms) so
-// the wake match → listening transition feels instant; "Hey pipo" runs
+// the wake match → listening transition feels instant; "Hey Ignatius" runs
 // together as one phrase so mid-phrase pauses shorter than this are rare.
 // If you find segments getting cut mid-word, raise this.
 func DefaultWakeListenerOpts() WakeListenerOpts {
@@ -79,7 +79,7 @@ type WakeListenerService struct {
 	// suppression (during summon) doesn't tear down the device.
 	// suppressDepth is the lighter-weight gate used while the device stays
 	// open but captured chunks must be dropped (TTS playback, region select)
-	// so pipo's own voice / chord-press audio can't trigger a wake. It is a
+	// so Ignatius's own voice / chord-press audio can't trigger a wake. It is a
 	// COUNTER, not a bool, because the sources are independent and can overlap:
 	// a bool let whichever source released first re-enable the mic while the
 	// other still needed it suppressed. Suppressed iff depth > 0.
@@ -349,7 +349,7 @@ func (w *WakeListenerService) coordinate(ctx context.Context) {
 // the buffer, resets state, and ships the segment to the daemon.
 // minWakeSpeechMs is the floor on VOICED audio for a segment to be shipped for
 // STT: enough to reject stray clicks and keystrokes while still catching a
-// single short "pipo". (It replaced a first-to-last speech-timestamp span,
+// single short "Ignatius". (It replaced a first-to-last speech-timestamp span,
 // which under-measured clipped words and silently dropped the core wake
 // utterance.)
 //
@@ -362,7 +362,7 @@ func (w *WakeListenerService) coordinate(ctx context.Context) {
 //
 // The effective floor is quantized upward by the capture period: at the 20 ms
 // the sidecar requests, four chunks are 80 ms and five are 100 ms, so 100 ms is
-// what actually ships. Well under a spoken "pipo" (350-500 ms voiced).
+// what actually ships. Well under a spoken "Ignatius" (350-500 ms voiced).
 const minWakeSpeechMs = 90
 
 // wakeSpeechMs converts a count of captured s16 mono bytes to milliseconds at
@@ -404,11 +404,11 @@ func (w *WakeListenerService) maybeEmitSegment(ctx context.Context) {
 
 	// Discard tiny blips: most likely background noise, not a real utterance.
 	// Gate on the TOTAL voiced audio, not the first-to-last speech timestamp
-	// span: a single clipped or quiet word ("pipo") whose energy only crosses
+	// span: a single clipped or quiet word ("Ignatius") whose energy only crosses
 	// the threshold in a few non-contiguous chunks has a tiny span yet is
 	// exactly what we must catch. Summing voiced audio is gap-tolerant in the
 	// same way while staying independent of the device's buffer size. The
-	// daemon's STT + "pipo" regex is the real noise filter, so we err toward
+	// daemon's STT + "Ignatius" regex is the real noise filter, so we err toward
 	// keeping borderline segments.
 	if speechMs < minWakeSpeechMs {
 		log.Printf("[wake] discard short segment (%dms speech in %d chunks, %dms span)",

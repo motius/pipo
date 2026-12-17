@@ -44,6 +44,9 @@ const EXPECTED: Record<string, OutsideReach> = {
   run_skill: 'framed',
   record_skill: 'framed',
   read_file: 'framed',
+  search_files: 'framed',
+  web_research: 'framed',
+  self_learn: 'framed',
   get_clipboard: 'framed',
 
   // fetch -- the model can aim these outside, and the result is not framed
@@ -80,6 +83,7 @@ const EXPECTED: Record<string, OutsideReach> = {
 
   // inert -- the model cannot aim these outside
   write_file: 'inert',
+  edit_file: 'inert',
   set_clipboard: 'inert',
   get_system_info: 'inert',
   // #629: these three report a field the target machine wrote -- a UIA
@@ -136,7 +140,7 @@ describe('reach classification coverage', () => {
       'browser_click', 'browser_evaluate', 'browser_hover', 'browser_navigate',
       'browser_press_key', 'browser_screenshot', 'browser_scroll', 'browser_snapshot',
       'browser_type', 'desktop_find_element', 'desktop_list_windows', 'desktop_snapshot',
-      'get_clipboard', 'read_file', 'ui_act', 'ui_snapshot',
+      'get_clipboard', 'read_file', 'search_files', 'ui_act', 'ui_snapshot', 'web_research',
     ]);
   });
 
@@ -147,7 +151,7 @@ describe('reach classification coverage', () => {
     // trigger. (site_run_command and the three site actors are framed too, but
     // are not in BUILTIN_TOOLS; the daemon-registered table below covers them.)
     for (const n of ['browser_upload_file', 'run_skill', 'record_skill',
-      'desktop_click', 'desktop_launch_app', 'desktop_focus_window']) {
+      'desktop_click', 'desktop_launch_app', 'desktop_focus_window', 'self_learn']) {
       const t = BUILTIN_TOOLS.find((x) => x.name === n)!;
       expect(`${n}:${outsideReach(t)}`).toBe(`${n}:framed`);
       expect(`${n}:${isFramedPerception(t)}`).toBe(`${n}:false`);

@@ -10,8 +10,9 @@ import { getDb } from './schema.ts';
 import { findEntities } from './entities.ts';
 import { getFact } from './facts.ts';
 import { getEntityRelationships } from './relationships.ts';
-import { expandRecallDependencies, isRecallSelfOverview, rankRecall, recallTerms, type RecallFact } from './recall-ranking.ts';
+import { expandRecallDependencies, isCurrentRecallFact, isRecallSelfOverview, rankRecall, recallTerms, type RecallFact } from './recall-ranking.ts';
 import { packRecallContext, RECALL_LIMITS, type RecallProfile } from './recall-context.ts';
+import { searchSemanticFacts } from './vectors.ts';
 
 export type EntityProfile = RecallProfile;
 export const extractSearchTerms = recallTerms;
@@ -32,6 +33,45 @@ export function retrieveForMessage(message: string): EntityProfile[] {
   const entities = findEntities({});
   const facts = getDb().query<RecallFact, []>('SELECT * FROM facts').all();
   const ranked = rankRecall(message, entities, facts);
+  if (ranked.length === 0 && terms.size > 0) {
+    // Semantic vector fallback for morphological / fuzzy queries when lexical
+    // matching found nothing (e.g. "deployment" vs "deploying"). Preserves
+    // C8 currency and dependency rules by only promoting current facts.
+    try {
+      const semanticHits = searchSemanticFacts(message, { limit: 8, minScore: 0.30 });
+      if (semanticHits.length > 0) {
+        const entityMap = new Map(entities.map((e) => [e.id, e]));
+        const factMap = new Map(facts.map((f) => [f.id, f]));
+        const bySubject = new Map<string, { score: number; facts: RecallFact[] }>();
+        for (const hit of semanticHits) {
+          const fact = factMap.get(hit.factId);
+          if (!fact || !isCurrentRecallFact(fact)) continue;
+          if (!entityMap.has(fact.subject_id)) continue;
+          const group = bySubject.get(fact.subject_id) ?? { score: hit.similarity, facts: [] };
+          group.score = Math.max(group.score, hit.similarity);
+          group.facts.push(fact);
+          bySubject.set(fact.subject_id, group);
+        }
+        for (const [subjectId, group] of [...bySubject.entries()].sort((a, b) => b[1].score - a[1].score).slice(0, RECALL_LIMITS.entities)) {
+          const entity = entityMap.get(subjectId)!;
+          ranked.push({
+            entity,
+            facts: group.facts,
+            matchedAliasIds: [],
+            factDependencies: [],
+            score: group.score,
+            taskMatch: true,
+            matchedTerms: [],
+            anchorTerms: [],
+            omitted: false,
+          });
+        }
+      }
+    } catch (err) {
+      // Semantic fallback is best-effort; lexical recall remains primary.
+      console.error('[Retrieval] Semantic fallback error:', err);
+    }
+  }
   return ranked.slice(0, RECALL_LIMITS.entities).map(({ entity, facts, matchedAliasIds, factDependencies, omitted }, index) => {
     const byId = new Map(facts.map(fact => [fact.id, fact]));
     const finalists = new Set(expandRecallDependencies(matchedAliasIds, factDependencies));

@@ -155,14 +155,15 @@ describe('daemon-registered tool Authority coverage', () => {
     'desktop_click', 'desktop_find_element', 'desktop_focus_window', 'desktop_launch_app',
     'desktop_list_windows', 'desktop_press_keys', 'desktop_screenshot', 'desktop_snapshot',
     'desktop_type',
+    'edit_file',
     'get_clipboard', 'get_system_info', 'learn_command', 'list_directory', 'list_sidecars',
     'manage_agents', 'manage_goals', 'manage_learned_commands', 'manage_skills', 'manage_watchers',
     'manage_workflow',
     'read_file', 'record_skill', 'request_approval', 'research_queue',
-    'run_command', 'run_skill', 'set_clipboard',
+    'run_command', 'run_skill', 'search_files', 'self_learn', 'set_clipboard',
     'site_create_project', 'site_delete_file', 'site_git_commit', 'site_github_push',
     'site_list_files', 'site_read_file', 'site_run_command', 'site_write_file',
-    'ui_act', 'ui_snapshot', 'write_file',
+    'ui_act', 'ui_snapshot', 'web_research', 'write_file',
   ];
 
   let registry: Awaited<ReturnType<typeof buildProductionRegistry>>;

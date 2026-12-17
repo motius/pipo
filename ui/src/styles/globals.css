@@ -50,10 +50,16 @@ body {
   background: var(--faint);
 }
 
-/* Selection */
+/* Selection — theme accent tint (ember in the signature dark theme). */
 ::selection {
-  background: rgba(99, 102, 241, 0.28);
-  color: white;
+  background: color-mix(in srgb, var(--listen) 30%, transparent);
+  color: var(--ink);
+}
+
+/* Signature focus ring: ember halo, never browser default blue. */
+:focus-visible {
+  outline: 2px solid var(--listen);
+  outline-offset: 2px;
 }
 
 /* ── Markdown Content ────────────────────────────────────────── */

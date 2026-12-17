@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+﻿import React, { useEffect, useRef, useState } from "react";
 import { CTRL_LABEL } from "../v2/ui/platform";
 
 export type PebbleState =
@@ -7,15 +7,15 @@ export type PebbleState =
   | "thinking"
   | "speaking"
   | "working"
-  | "asking"   // amber — waiting on your approval/authority
-  | "done"     // green flash — job landed
-  | "muted";   // mic muted — quiet, no chroma
+  | "asking"   // amber â€” waiting on your approval/authority
+  | "done"     // green flash â€” job landed
+  | "muted";   // mic muted â€” quiet, no chroma
 
-// "thinking" is intentionally NOT locked — it should follow the cursor like
+// "thinking" is intentionally NOT locked â€” it should follow the cursor like
 // idle, since thinking is a transient state where the user has no input
 // affordance to interact with. Listening + speaking lock so bubble buttons
 // stay clickable.
-// Only speaking summons a bubble + grabs clicks. Listening is stationary — clicks pass
+// Only speaking summons a bubble + grabs clicks. Listening is stationary â€” clicks pass
 // through so you can keep working while you talk.
 const LOCKED: ReadonlySet<PebbleState> = new Set(["speaking"]);
 
@@ -36,7 +36,7 @@ export function Pebble() {
 
   // Expose summon/dismiss globals so the sidecar (via webview Eval) can
   // drive the pebble's state from a global hotkey or other native trigger.
-  // Only exposed in native mode — browser dev mode uses the in-page chord.
+  // Only exposed in native mode â€” browser dev mode uses the in-page chord.
   useEffect(() => {
     if (!IS_NATIVE) return;
     (window as unknown as Record<string, unknown>).__pebble_summon = () => {
@@ -52,14 +52,14 @@ export function Pebble() {
   }, []);
 
   // Toggle whole-window click-through on state changes (Clicky-style):
-  //   idle / thinking / working → clicks pass through (everywhere) so the
+  //   idle / thinking / working â†’ clicks pass through (everywhere) so the
   //                                user never feels the pebble window
-  //   listening / speaking      → window grabs clicks so bubble buttons
+  //   listening / speaking      â†’ window grabs clicks so bubble buttons
   //                                respond. Whole desktop is "frozen" while
   //                                the user has the bubble open.
   // Visibility is handled entirely by WebView2 transparency
   // (WEBVIEW2_DEFAULT_BACKGROUND_COLOR=0, set before process start) +
-  // body { background: transparent }. No region masking — only the
+  // body { background: transparent }. No region masking â€” only the
   // explicitly painted pebble + bubble pixels render.
   useEffect(() => {
     if (!IS_NATIVE) return;
@@ -106,9 +106,9 @@ export function Pebble() {
         onClick={() => setState((s) => (s === "idle" ? "listening" : "idle"))}
         role="button"
         tabIndex={0}
-        aria-label="Ignatius Ultron Core"
+        aria-label="Pipo ambient core"
       >
-        {/* Ultron / APEX-UI Cybernetic Precision HUD */}
+        {/* Pipo Ink & Ember ambient HUD */}
         <svg className="pebble-hud-svg" viewBox="0 0 100 100" aria-hidden="true">
           {/* Outer Compass & Tick Ring */}
           <circle cx="50" cy="50" r="47" className="hud-ring hud-ring-outer" />
@@ -141,7 +141,7 @@ export function Pebble() {
             <circle cx="22" cy="38" r="2.2" className="hud-node hud-node-5" />
           </g>
 
-          {/* Ultron Core Arc Reactor Center */}
+          {/* Pipo core */}
           <circle cx="50" cy="50" r="24" className="hud-core-halo" />
           <circle cx="50" cy="50" r="18" className="hud-core-reactor" />
           <circle cx="50" cy="50" r="7" className="hud-core-pupil" />
@@ -157,8 +157,8 @@ export function Pebble() {
         <div ref={bubbleRef} className="pebble-thread">
           <div className="thread-header">
             <span className="thread-title">
-              <span className="thread-hud-badge">ULTRON</span>
-              IGNATIUS CORE
+              <span className="thread-hud-badge">PIPO</span>
+              PIPO CORE
             </span>
             <button
               type="button"
@@ -169,8 +169,8 @@ export function Pebble() {
             </button>
           </div>
           <div className="thread-body">
-            <span className="thread-from">Ignatius</span>
-            speaking…
+            <span className="thread-from">Pipo</span>
+            speakingâ€¦
           </div>
           <div className="thread-actions">
             <button
@@ -196,9 +196,9 @@ export function Pebble() {
             </button>
           </div>
           <div className="thread-hint">
-            {/* ⌃ is a Mac keycap marking; a PC keyboard just says Ctrl. The
+            {/* âŒƒ is a Mac keycap marking; a PC keyboard just says Ctrl. The
                 binding takes either modifier (see the mousedown handler). */}
-            <kbd>{CTRL_LABEL}</kbd>+click anywhere to summon · <kbd>esc</kbd> to dismiss
+            <kbd>{CTRL_LABEL}</kbd>+click anywhere to summon Â· <kbd>esc</kbd> to dismiss
           </div>
         </div>
       )}

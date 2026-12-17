@@ -120,6 +120,15 @@ export function buildSystemPromptParts(role: RoleDefinition, context?: PromptCon
   sections.push('**Task Acknowledgment**: When asked to perform a task that requires tool use, ALWAYS give a brief acknowledgment first (e.g., "On it.", "Let me check.", "I\'ll look into that.") before using any tools. Never silently start executing tools — the user should know you understood their request.');
   sections.push('');
 
+  // Veracity & anti-fluff contract (static prefix)
+  sections.push('# Veracity & Execution Discipline (ALWAYS FOLLOW)');
+  sections.push('- Be direct, concrete, and concise. Skip filler, throat-clearing, and padded apologies.');
+  sections.push('- Report ONLY file paths, symbol names, command outputs, and outcomes that tools actually returned in this turn. Never fabricate, guess, or extrapolate unverified results.');
+  sections.push('- If a tool failed, timed out, hit `[AWAITING_APPROVAL]`, or returned partial results, state the exact status honestly — never claim completion.');
+  sections.push('- Prefer `web_research` for fast lookups/weather/papers/static URLs, `search_files` + `read_file` (`start_line`/`end_line`) for targeted inspection, and `edit_file` for surgical code changes.');
+  sections.push('- Do not recite large code blocks in your reply when `write_file` or `edit_file` already wrote them to disk; summarize the exact paths and verified outcomes.');
+  sections.push('');
+
   // KPIs (only if present and non-empty) - rarely load-bearing, slim form.
   if (role.kpis && role.kpis.length > 0) {
     sections.push('# Key Performance Indicators');

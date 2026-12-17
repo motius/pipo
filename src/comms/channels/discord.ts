@@ -1,6 +1,7 @@
 import { Client, GatewayIntentBits, MessageFlags, Partials, type Message } from 'discord.js';
 import type { ChannelAdapter, ChannelHandler, ChannelMessage, SendOptions } from './telegram.ts';
 import type { STTProvider } from '../voice.ts';
+import { discordAllowList, type AllowList } from './allow-list.ts';
 
 export class DiscordAdapter implements ChannelAdapter {
   name = 'discord';
@@ -8,17 +9,20 @@ export class DiscordAdapter implements ChannelAdapter {
   private handler: ChannelHandler | null = null;
   private connected: boolean = false;
   private client: Client | null = null;
-  private allowedUsers: string[];
+  private allowList: AllowList<string>;
   private guildId: string | null;
   private sttProvider: STTProvider | null;
 
   constructor(token: string, opts?: {
-    allowedUsers?: string[];
+    allowedUsers?: unknown;
     guildId?: string;
     sttProvider?: STTProvider;
   }) {
     this.token = token;
-    this.allowedUsers = opts?.allowedUsers ?? [];
+    this.allowList = discordAllowList(opts?.allowedUsers);
+    for (const problem of this.allowList.problems) {
+      console.warn(`[DiscordAdapter] allowed_users: ${problem}`);
+    }
     this.guildId = opts?.guildId ?? null;
     this.sttProvider = opts?.sttProvider ?? null;
   }
@@ -123,8 +127,11 @@ export class DiscordAdapter implements ChannelAdapter {
     if (message.author.bot) return;
     if (!this.handler) return;
 
-    // Security: check allowed users (empty = allow all)
-    if (this.allowedUsers.length > 0 && !this.allowedUsers.includes(message.author.id)) {
+    // Security: closed by default. Only Discord snowflakes named in
+    // allowed_users may chat; a missing, empty or malformed list locks the
+    // channel (the ChannelService refuses to start it at all, and this gate
+    // fails closed regardless).
+    if (!this.allowList.restricted || !this.allowList.ids.includes(message.author.id)) {
       return;
     }
 

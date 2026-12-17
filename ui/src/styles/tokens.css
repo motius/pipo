@@ -1,26 +1,20 @@
-/* pipo — premium design tokens · smoked graphite console + champagne signal
-   Dark-first surfaces, warm ivory text, restrained sage execution, and a single champagne signal
-   accent carry the public Pipo aesthetic into the product UI.
-   Light and dark are both first-class — set data-theme on <html>, or use
-   .plate / .plate.dk for a locally-themed subtree.
+﻿/* pipo â€” "Ink & Ember" design tokens.
 
-   data-theme="console" (added 2026-11) ports the FounderOS "Console" design
-   language onto the same token names: matte teal-black ground (#050b0c),
-   a single mint signal (#00ffab), and the Geist type family for Sans/Mono.
-   It is an optional third theme — light/dark champagne remain the default.
+   The signature Pipo look: a deep aubergine-ink ground, warm parchment text,
+   an ember-orange signal and a lilac-iris companion hue. Light is a warm
+   cream-paper inversion of the same palette (never a cool grey dashboard).
+
+   Three themes, set via data-theme on <html>:
+     - dark    (default)  ink-plum + ember/iris
+     - light              cream paper + burnt ember/violet
+     - console (optional) matte teal-black + mint + Geist
 
    Legacy riso names (--paper, --accent, --font-sans, --r-*, ...) are kept as
    compat aliases that resolve THROUGH the theme vars, so un-migrated v2
-   surfaces re-palette automatically. Strip them per-surface as rooms migrate
-   (Phase 6). Source of truth: REBRAND_ROADMAP.md. */
+   surfaces re-palette automatically. */
 
-/* ── Geist (console theme) ── bundled from ui/public/fonts, SIL OFL 1.1 —
-   see ui/public/fonts/OFL-Geist.txt. Variable fonts, weight 100-900. The
-   faces are only FETCHED when the console theme's --sans/--mono reference
-   them; light/dark keep the system stack and load nothing. The url() is a
-   build-time-resolvable relative path so `bun build` copies the files into
-   dist as hashed assets; the daemon also serves ui/public directly, so dev
-   loads resolve either way. */
+/* Geist (console theme) â€” bundled from ui/public/fonts, SIL OFL 1.1 â€”
+   see ui/public/fonts/OFL-Geist.txt. Variable fonts, weight 100-900. */
 @font-face {
   font-family: 'Geist';
   src: url('../../public/fonts/Geist-variable.ttf') format('truetype-variations');
@@ -37,93 +31,101 @@
 }
 
 :root {
-  /* ── type (theme-independent; the console theme overrides both) ── */
-  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  /* type â€” Space Grotesk for UI, Fraunces (editorial serif) for display,
+     IBM Plex Mono for instrumentation. Console overrides with Geist. */
+  --sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --display: 'Fraunces', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
 
-  /* ── Ultron / Iron Man Cybernetic HUD tokens ── */
-  --ultron-core: #FF1E44;
-  --ultron-core-glow: rgba(255, 30, 68, 0.45);
-  --ultron-scarlet: #FF1E44;
-  --ultron-crimson: #B3001E;
-  --ultron-amber: #FF9900;
-  --ultron-dark: #05060A;
-  --ultron-hud-border: rgba(255, 30, 68, 0.3);
+  /* signal hues â€” shared across themes; -tx text variants are tuned per theme */
+  --listen: #FF6B4A;   /* ember      â€” attention / listening */
+  --speak:  #B794FF;   /* iris       â€” running / speaking */
+  --hold:   #FFC25C;   /* warm gold  â€” awaiting your yes */
+  --ok:     #3EE0A1;   /* jade       â€” done / healthy */
 
-  /* ── state hues · modern vibrant chroma ── */
-  --listen: #FF1E44;   /* ultron scarlet · attention */
-  --speak:  #06B6D4;   /* vivid cyan · running */
-  --hold:   #FF9900;   /* amber gold · awaiting your yes */
-  --ok:     #10B981;   /* fresh emerald · done */
+  /* Ambient HUD compat tokens */
+  --pipo-core: #FF6B4A;
+  --pipo-core-glow: rgba(255, 107, 74, 0.4);
+  --pipo-scarlet: #FF6B4A;
+  --pipo-crimson: #C2410C;
+  --pipo-amber: #FFC25C;
+  --pipo-dark: #0D0A12;
+  --pipo-hud-border: rgba(255, 107, 74, 0.3);
 
-  /* ── dark-scene exterior ── */
-  --x-bg: #07080B; --x-panel: #0E121A; --x-rule: #1E2536;
-  --x-ink: #F8FAFC; --x-ink2: #94A3B8; --x-dim: #64748B;
-
-  /* ── geometry & motion ── */
-  --corner: 14px;
-  --corner-sm: 9px;
+  /* geometry & motion */
+  --corner: 15px;
+  --corner-sm: 10px;
   --ease: cubic-bezier(.2, .7, .2, 1);
 
-  /* ── type scale (fixed rem-style, product register) ── */
+  /* type scale (fixed rem-style, product register) */
   --text-xs: 11px; --text-sm: 13px; --text-md: 15px; --text-lg: 18px;
   --text-xl: 24px; --text-2xl: 34px; --text-3xl: 48px;
   --lh-tight: 1.15; --lh-body: 1.45;
 
-  /* ── space (4px grid) ── */
+  /* space (4px grid) */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px;
   --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
 
-  /* ── radii (legacy flat scale, kept for un-migrated surfaces) ── */
+  /* radii */
   --r-0: 0; --r-1: 2px; --r-2: 4px; --r-pill: 999px;
 
-  /* ── motion durations ── */
+  /* motion durations */
   --dur-fast: 150ms; --dur-med: 220ms; --dur-slow: 360ms;
 
-  /* ── z-scale ── */
+  /* z-scale */
   --z-rail: 10; --z-palette: 50; --z-room: 60; --z-toast: 70;
 
-  /* ── shell layout (Phase 2 shell moves these to 212 / 44) ── */
+  /* shell layout */
   --v2-rail-width: 260px;
   --v2-header-height: 52px;
 }
 
-/* ════════════════ LIGHT (optional) ════════════════ */
+/* LIGHT â€” warm cream paper + burnt ember / violet */
 :root,
 .plate {
-  --bg: #F8FAFC; --raise: #FFFFFF; --panel: #F1F5F9; --panel2: #E2E8F0;
-  --rule: #CBD5E1; --rule2: #E2E8F0;
-  --ink: #0F172A; --ink2: #475569; --ink3: #64748B; --faint: #94A3B8;
-  --listen-tx: #4F46E5; --speak-tx: #0284C7; --hold-tx: #D97706; --ok-tx: #059669;
-  --sh-sm: 0 1px 2px rgba(15,23,42,.06), 0 1px 1px rgba(15,23,42,.04);
-  --sh-md: 0 2px 6px rgba(15,23,42,.06), 0 10px 24px -10px rgba(15,23,42,.15);
-  --sh-lg: 0 3px 8px rgba(15,23,42,.05), 0 22px 48px -18px rgba(15,23,42,.2);
+  --bg: #FBF6EE; --raise: #FFFDF8; --panel: #F4EDE1; --panel2: #EDE3D3;
+  --rule: #DBCDB8; --rule2: #ECE2D2;
+  --ink: #241A2B; --ink2: #5A4C63; --ink3: #83748C; --faint: #A99CAF;
+  --listen-tx: #C2410C; --speak-tx: #6D28D9; --hold-tx: #9A6408; --ok-tx: #047857;
+  --accent-ink: #FFFFFF;
+  --sh-sm: 0 1px 2px rgba(48,32,20,.07), 0 1px 1px rgba(48,32,20,.04);
+  --sh-md: 0 2px 6px rgba(48,32,20,.06), 0 12px 26px -12px rgba(48,32,20,.18);
+  --sh-lg: 0 3px 8px rgba(48,32,20,.05), 0 24px 52px -18px rgba(48,32,20,.24);
 }
 
-/* ════════════════ DARK ════════════════ */
+/* DARK (default) â€” aubergine ink + ember signal + iris companion */
 :root[data-theme="dark"],
 .plate.dk,
 .dk {
-  --bg: #090B10; --raise: #141824; --panel: #0E121B; --panel2: #1B2232;
-  --rule: #232B3E; --rule2: #181E2C;
-  --ink: #F8FAFC; --ink2: #94A3B8; --ink3: #64748B; --faint: #475569;
-  --listen-tx: #818CF8; --speak-tx: #38BDF8; --hold-tx: #FBBF24; --ok-tx: #34D399;
-  --sh-sm: 0 1px 3px rgba(0,0,0,.45);
-  --sh-md: 0 10px 24px -10px rgba(0,0,0,.65);
-  --sh-lg: 0 22px 48px -18px rgba(0,0,0,.75);
+  color-scheme: dark;
+  --bg: #0D0A12; --raise: #17121F; --panel: #110D17; --panel2: #1E1729;
+  --rule: #2C2239; --rule2: #1F172B;
+  --ink: #F5EFE6; --ink2: #BBAEC5; --ink3: #8B7D98; --faint: #5E5270;
+  --speak: #B794FF;
+  --listen-tx: #FF8F73; --speak-tx: #C3AAFF; --hold-tx: #FFD084; --ok-tx: #64E8B4;
+  --accent-ink: #1A0B06;
+  --sh-sm: 0 1px 3px rgba(5,0,12,.5);
+  --sh-md: 0 12px 28px -12px rgba(5,0,12,.72);
+  --sh-lg: 0 26px 56px -20px rgba(5,0,12,.82);
 }
 
-/* ════════════════ CONSOLE (FounderOS port, optional) ════════════════
-   The FounderOS "Console" colorway on pipo's token names: matte teal-black
+/* Ember-tinted selection in the signature dark theme. */
+:root[data-theme="dark"] ::selection {
+  background: rgba(255, 107, 74, 0.30);
+  color: var(--ink);
+}
+
+/* CONSOLE (optional)
+   A matte teal-black console colorway on pipo's token names:
    ground, mint signal (#00ffab) as the only attention chroma, ramp blue for
    "running", amber for "awaiting yes". Every var the dark block defines is
-   re-defined here, so nothing falls through to the light theme. Geist rides
-   along via the --sans/--mono overrides; tabular numerals keep columns true. */
+   re-defined here, so nothing falls through to another theme. */
 :root[data-theme="console"] {
   color-scheme: dark;
   --bg: #050B0C; --raise: #0C1514; --panel: #0A1312; --panel2: #132019;
   --rule: #1D2B27; --rule2: #14201C;
   --ink: #E9F0ED; --ink2: #93A19D; --ink3: #66766F; --faint: #4D5A55;
+  --listen: #00FFAB; --speak: #8FB4F6; --hold: #F2B33D; --ok: #3FD968;
   --listen-tx: #4DFFC4; --speak-tx: #8FB4F6; --hold-tx: #F2B33D; --ok-tx: #3FD968;
   --sh-sm: 0 1px 2px rgba(0,0,0,.45);
   --sh-md: 0 10px 24px -10px rgba(0,0,0,.6);
@@ -133,20 +135,18 @@
      degrades gracefully instead of rendering serif. */
   --sans: 'Geist', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
   --mono: 'Geist Mono', 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --display: 'Geist', -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
 
   /* Ink on a mint fill (buttons that hard-select the signal). */
   --accent-ink: #04241A;
 }
 
-/* Mint selection tint, console-only (the global one is champagne-keyed). */
+/* Mint selection tint, console-only (the global one is ember-keyed). */
 :root[data-theme="console"] ::selection {
   background: rgba(0, 255, 171, 0.22);
 }
 
-/* ════════════════ COMPAT ALIASES — legacy riso names → Monochrome Lab.
-   These reference the theme vars above, so they follow light/dark.
-   --accent maps to --listen-tx (#C2301F ≈ the old vermilion #C23A2A) so it
-   stays AA-legible as both text and fill on un-migrated surfaces. ════════════════ */
+/* COMPAT ALIASES â€” legacy riso names resolve through the theme vars above. */
 :root {
   --paper: var(--bg);
   --paper-2: var(--panel);
@@ -156,11 +156,10 @@
   --ink-2: var(--ink2);
   --ink-3: var(--ink3);
   --accent: var(--listen-tx);
-  --accent-ink: #FFFFFF;
   --warn: var(--hold-tx);
   --font-sans: var(--sans);
   --font-mono: var(--mono);
-  --font-display: var(--sans);
+  --font-display: var(--display);
   --ease-out: var(--ease);
   --hair: 1px solid var(--rule);
   --hair-soft: 1px solid var(--rule2);

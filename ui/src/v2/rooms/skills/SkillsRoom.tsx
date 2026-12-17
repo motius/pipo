@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+﻿import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Search, Sparkles, X, Check, ArrowRight, ChevronDown, ChevronRight,
   Mail as MailIcon, Calendar as CalendarIcon, FileText as FileTextIcon,
@@ -17,7 +17,7 @@ import {
 import "./SkillsRoom.css";
 
 /**
- * Skills Room — the FounderOS /skills experience ported onto pipo's vault:
+ * Skills Room â€” catalog/reader experience built on pipo's vault:
  * a Domain/Group hierarchy tree, a searchable card grid, an on-demand
  * SKILL.md reader (generated from the stored row so the two never drift),
  * and the "describe a new skill" intake composer that writes a real, signed,
@@ -113,10 +113,10 @@ export function SkillsRoomBody({ mode }: { mode: RoomBodyMode }) {
   };
 
   const sourceNote = skills === null
-    ? "loading…"
+    ? "loadingâ€¦"
     : error
       ? error
-      : `${skills.length} skills · live from the vault`;
+      : `${skills.length} skills Â· live from the vault`;
 
   return (
     <div className={`rk-skills rk-skills--${mode}`}>
@@ -131,14 +131,14 @@ export function SkillsRoomBody({ mode }: { mode: RoomBodyMode }) {
             aria-label="Search skills"
           />
           {query !== "" && (
-            <button className="rk-skills__clear" onClick={() => setQuery("")} aria-label="Clear search">×</button>
+            <button className="rk-skills__clear" onClick={() => setQuery("")} aria-label="Clear search">Ã—</button>
           )}
         </div>
         <NewSkillIntake onCreated={refetch} existingNames={(skills ?? []).map((s) => s.name)} />
       </div>
       <p className="rk-skills__note">
         {sourceNote}
-        {query.trim() !== "" && ` · ${matchCount} match${matchCount === 1 ? "" : "es"} for “${query.trim()}”`}
+        {query.trim() !== "" && ` Â· ${matchCount} match${matchCount === 1 ? "" : "es"} for â€œ${query.trim()}â€`}
       </p>
 
       {error && skills === null ? (
@@ -148,12 +148,12 @@ export function SkillsRoomBody({ mode }: { mode: RoomBodyMode }) {
       ) : skills.length === 0 ? (
         <div className="rk-skills__empty">
           <EmptyState title="No skills yet">
-            Record one by demonstration (“record a skill…”), or describe a new one above and pipo will draft it.
+            Record one by demonstration (â€œrecord a skillâ€¦â€), or describe a new one above and pipo will draft it.
           </EmptyState>
         </div>
       ) : (
         <div className="rk-skills__cols">
-          {/* Hierarchy tree — Domain → Group → skill (search dims non-matches). */}
+          {/* Hierarchy tree â€” Domain â†’ Group â†’ skill (search dims non-matches). */}
           <div className="rk-skills__tree" aria-label="Skill hierarchy">
             {tree.map((domain) => {
               const isOpen = !collapsed.has(domain.name);
@@ -192,12 +192,12 @@ export function SkillsRoomBody({ mode }: { mode: RoomBodyMode }) {
             })}
           </div>
 
-          {/* The library — compact cards grouped by domain. */}
+          {/* The library â€” compact cards grouped by domain. */}
           <div className="rk-skills__library">
             {gridGroups.length === 0 ? (
               <div className="rk-skills__empty">
                 <EmptyState title="No skills match">
-                  Nothing matches “{query.trim()}”. Clear the search to see the whole library.
+                  Nothing matches â€œ{query.trim()}â€. Clear the search to see the whole library.
                 </EmptyState>
               </div>
             ) : (
@@ -216,7 +216,7 @@ export function SkillsRoomBody({ mode }: { mode: RoomBodyMode }) {
                           key={c.id}
                           className="rk-skills__card"
                           onClick={() => setOpenSlug(c.name)}
-                          title={`${c.name} — open SKILL.md`}
+                          title={`${c.name} â€” open SKILL.md`}
                         >
                           <span className="rk-skills__card-head">
                             <Ic className="rk-skills__card-icon" size={15} strokeWidth={1.7} />
@@ -226,11 +226,11 @@ export function SkillsRoomBody({ mode }: { mode: RoomBodyMode }) {
                           <span className="rk-skills__card-desc">{c.description || "No description."}</span>
                           <span className="rk-skills__card-meta">
                             <span>{c.group.toLowerCase()}</span>
-                            <span>·</span>
+                            <span>Â·</span>
                             <span>{c.stepsCount} step{c.stepsCount === 1 ? "" : "s"}</span>
                             {c.runCount > 0 && (
                               <>
-                                <span>·</span>
+                                <span>Â·</span>
                                 <span>{c.successRate ?? 0}% over {c.runCount}</span>
                               </>
                             )}
@@ -266,7 +266,7 @@ export function SkillsRoom() {
       .catch(() => {});
     return () => { cancelled = true; };
   }, []);
-  const subtitle = count === null ? "loading…" : `${count} ${count === 1 ? "skill" : "skills"} · live from the vault`;
+  const subtitle = count === null ? "loadingâ€¦" : `${count} ${count === 1 ? "skill" : "skills"} Â· live from the vault`;
   return (
     <RoomShell title="Skills" subtitle={subtitle} breadcrumb={["Skills"]}>
       <SkillsRoomBody mode="expanded" />
@@ -274,7 +274,7 @@ export function SkillsRoom() {
   );
 }
 
-/* ── The reader: one skill's generated SKILL.md, fetched on demand ── */
+/* â”€â”€ The reader: one skill's generated SKILL.md, fetched on demand â”€â”€ */
 
 function SkillReader({ name, onClose }: { name: string; onClose: () => void }) {
   const [markdown, setMarkdown] = useState<string | null>(null);
@@ -302,7 +302,7 @@ function SkillReader({ name, onClose }: { name: string; onClose: () => void }) {
         setMarkdown(body.markdown);
         setMeta({ app: body.skill.app || "(any)", enabled: body.skill.enabled, integrity: body.skill.integrity, version: body.skill.version });
       })
-      .catch(() => { if (!cancelled) { setFailed(true); setMarkdown(`SKILL.md could not be read for “${name}”.`); } });
+      .catch(() => { if (!cancelled) { setFailed(true); setMarkdown(`SKILL.md could not be read for â€œ${name}â€.`); } });
     return () => { cancelled = true; };
   }, [name]);
 
@@ -319,10 +319,10 @@ function SkillReader({ name, onClose }: { name: string; onClose: () => void }) {
               <span className="rk-skills__pop-meta">
                 <StatusChip tone={tone}>{meta.integrity}</StatusChip>
                 <span>{meta.app}</span>
-                <span>·</span>
+                <span>Â·</span>
                 <span>v{meta.version}</span>
-                {!meta.enabled && <span>·</span>}
-                {!meta.enabled && <span className="rk-skills__pop-draft">draft — not runnable</span>}
+                {!meta.enabled && <span>Â·</span>}
+                {!meta.enabled && <span className="rk-skills__pop-draft">draft â€” not runnable</span>}
               </span>
             )}
           </span>
@@ -332,7 +332,7 @@ function SkillReader({ name, onClose }: { name: string; onClose: () => void }) {
         </div>
         <div className="rk-skills__pop-body">
           {markdown === null ? (
-            <Drawer empty="Loading SKILL.md…" />
+            <Drawer empty="Loading SKILL.mdâ€¦" />
           ) : (
             <SkillMarkdown markdown={markdown} />
           )}
@@ -344,8 +344,8 @@ function SkillReader({ name, onClose }: { name: string; onClose: () => void }) {
 
 /**
  * Split the generated SKILL.md into its YAML frontmatter (rendered as a mono
- * block — MarkdownBody would collapse the single newlines into one paragraph)
- * and the prose body. No frontmatter → the whole text is body.
+ * block â€” MarkdownBody would collapse the single newlines into one paragraph)
+ * and the prose body. No frontmatter â†’ the whole text is body.
  */
 function SkillMarkdown({ markdown }: { markdown: string }) {
   const m = markdown.match(/^---\n([\s\S]*?)\n---\n?/);
@@ -358,7 +358,7 @@ function SkillMarkdown({ markdown }: { markdown: string }) {
   );
 }
 
-/* ── New-skill intake: describe → propose placement → create a real draft ── */
+/* â”€â”€ New-skill intake: describe â†’ propose placement â†’ create a real draft â”€â”€ */
 
 function NewSkillIntake({ onCreated, existingNames }: { onCreated: () => void; existingNames: string[] }) {
   const [open, setOpen] = useState(false);
@@ -392,7 +392,7 @@ function NewSkillIntake({ onCreated, existingNames }: { onCreated: () => void; e
   async function propose() {
     setError(null);
     if (description.trim().length < 8) {
-      setError("Describe it in a bit more detail — at least a sentence.");
+      setError("Describe it in a bit more detail â€” at least a sentence.");
       return;
     }
     setBusy(true);
@@ -443,7 +443,7 @@ function NewSkillIntake({ onCreated, existingNames }: { onCreated: () => void; e
   if (!open) {
     return (
       <button className="rk-skills__intake-chip" onClick={() => setOpen(true)}>
-        <span className="rk-skills__intake-pen" aria-hidden>✎</span>
+        <span className="rk-skills__intake-pen" aria-hidden>âœŽ</span>
         Describe a new skill
       </button>
     );
@@ -468,7 +468,7 @@ function NewSkillIntake({ onCreated, existingNames }: { onCreated: () => void; e
           </div>
           <DrawerLabel>what now</DrawerLabel>
           <DrawerText>
-            It’s a stub — disabled and empty, so nothing can run it. Flesh it out or re-record it by
+            Itâ€™s a stub â€” disabled and empty, so nothing can run it. Flesh it out or re-record it by
             demonstration; it already shows in the hierarchy below.
           </DrawerText>
           <button className="rk-skills__intake-primary" onClick={close}>Done</button>
@@ -488,18 +488,18 @@ function NewSkillIntake({ onCreated, existingNames }: { onCreated: () => void; e
             className="rk-skills__intake-name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Name (optional — kebab-case, e.g. invoice-chaser)"
+            placeholder="Name (optional â€” kebab-case, e.g. invoice-chaser)"
             disabled={busy}
             aria-label="Skill name (optional)"
           />
           {localConflict && !error && (
-            <p className="rk-skills__intake-error">a skill named “{name.trim()}” already exists</p>
+            <p className="rk-skills__intake-error">a skill named â€œ{name.trim()}â€ already exists</p>
           )}
           {error && <p className="rk-skills__intake-error">{error}</p>}
 
           {!proposal ? (
             <button className="rk-skills__intake-primary" onClick={propose} disabled={busy || localConflict}>
-              {busy ? "Proposing…" : "Propose placement"}
+              {busy ? "Proposingâ€¦" : "Propose placement"}
               {!busy && <ArrowRight size={14} strokeWidth={1.7} />}
             </button>
           ) : (
@@ -517,7 +517,7 @@ function NewSkillIntake({ onCreated, existingNames }: { onCreated: () => void; e
               </div>
               <div className="rk-skills__intake-row">
                 <button className="rk-skills__intake-primary" onClick={confirm} disabled={busy}>
-                  {busy ? "Creating…" : "Create draft skill"}
+                  {busy ? "Creatingâ€¦" : "Create draft skill"}
                 </button>
                 <button className="rk-skills__intake-back" onClick={() => setProposal(null)} disabled={busy}>
                   Back

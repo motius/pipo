@@ -1,35 +1,35 @@
 /**
  * Wake-phrase detection for outgoing TTS text.
  *
- * Used by the daemon to flag TTS sentences that contain "pipo" so the
+ * Used by the daemon to flag TTS sentences that contain "Ignatius" so the
  * UI can suppress its wake-word recognizer for the duration of that
  * playback. Without this, TTS audio bleeds back through the speakers and
- * the SpeechRecognition wake matcher hears pipo say his own name and
+ * the SpeechRecognition wake matcher hears Ignatius say his own name and
  * interrupts the in-flight reply.
  *
  * Word-boundary aware so we don't false-positive on substrings like
- * "piposon". Case-insensitive. Also matches the loose "hey pipo"
+ * "Ignatiusson". Case-insensitive. Also matches the loose "hey Ignatius"
  * variant the recognizer accepts on the UI side.
  */
 export function containsWakePhrase(text: string): boolean {
   if (!text) return false;
-  return /\bpipo\b/i.test(text);
+  return /\bIgnatius\b/i.test(text);
 }
 
 /**
- * True when outgoing TTS text contains a spoken stop command ("pipo
- * stop" / "pipo (be) quiet"). Stop phrases deliberately bypass the
+ * True when outgoing TTS text contains a spoken stop command ("Ignatius
+ * stop" / "Ignatius (be) quiet"). Stop phrases deliberately bypass the
  * containsWake echo suppression on the UI side so the user can interrupt
- * a reply that says "pipo" — but if the reply itself *speaks* a stop
- * phrase (e.g. explaining "say 'pipo, stop' to interrupt me"), that
+ * a reply that says "Ignatius" — but if the reply itself *speaks* a stop
+ * phrase (e.g. explaining "say 'Ignatius, stop' to interrupt me"), that
  * bypass would let the echo cancel the playback. This flag closes that
  * hole: the UI re-enables suppression for stop phrases while flagged
  * audio is playing. Tolerates punctuation between the words, which is
- * how TTS text usually renders them ("pipo, stop").
+ * how TTS text usually renders them ("Ignatius, stop").
  */
 export function containsStopPhrase(text: string): boolean {
   if (!text) return false;
-  return /\bpipo\b\W+(?:stop|(?:be\s+)?quiet)\b/i.test(text);
+  return /\bIgnatius\b\W+(?:stop|(?:be\s+)?quiet)\b/i.test(text);
 }
 
 /**
@@ -49,7 +49,7 @@ export function hasSpokenContent(text: string): boolean {
 /**
  * Separators an STT engine puts between the wake word and the command:
  * whitespace, sentence punctuation, dashes and quotes. Deliberately NOT
- * every punctuation mark -- "pipo, $100 budget" and "pipo, #general"
+ * every punctuation mark -- "Ignatius, $100 budget" and "Ignatius, #general"
  * must keep the leading character, since it belongs to the command
  * rather than to the gap in front of it.
  */
@@ -57,20 +57,20 @@ const WAKE_SEPARATORS = /^[\s,.;:!?\u00a1\u00bf\u2026'"\u2018\u2019\u201c\u201d\
 
 /**
  * Pull the command out of a wake segment: everything after the LAST
- * "pipo" in the transcript, so "I'm at home, pipo play music" =>
+ * "Ignatius" in the transcript, so "I'm at home, Ignatius play music" =>
  * "play music". Returns "" when the user only said the wake word, which
  * is the caller's signal to open the mic and listen for the command
  * instead of running one.
  *
  * The separator strip has to cover sentence-final punctuation, because
- * STT renders a bare summon as "Hey pipo." or "Hey pipo!" more or
+ * STT renders a bare summon as "Hey Ignatius." or "Hey Ignatius!" more or
  * less at random. A leftover "!" is not a command, and it used to run as
  * one. `hasSpokenContent` is the backstop that makes that structural:
  * whatever survives the strip must contain a letter or a digit.
  */
 export function wakeCommandFrom(text: string): string {
   if (!text) return '';
-  const re = /\bpipo\b/gi;
+  const re = /\bIgnatius\b/gi;
   let last: RegExpExecArray | null = null;
   let m: RegExpExecArray | null;
   while ((m = re.exec(text)) !== null) {

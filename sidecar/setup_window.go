@@ -1,4 +1,4 @@
-package main
+﻿package main
 
 // First-run setup window.
 //
@@ -12,7 +12,7 @@ package main
 // until the user submits a working token (closing the window cancels). The
 // submit is two-stage: a malformed JWT rejects the submitToken promise
 // immediately, and a well-formed one is then verified against the brain it
-// names (verify_token.go) while the form shows a checking state — the verdict
+// names (verify_token.go) while the form shows a checking state â€” the verdict
 // arrives via window.__tokenVerdict, and only a token the brain accepted is
 // saved and closes the window.
 
@@ -20,7 +20,7 @@ package main
 // (brand_css.go): a centered raised card with the signature corner.
 // `window.submitToken(value)` is the Go binding installed below; it rejects with
 // a message when the token is empty/malformed so the form can show it inline,
-// and resolves when the brain check has STARTED (not passed) — the async
+// and resolves when the brain check has STARTED (not passed) â€” the async
 // verdict lands in window.__tokenVerdict with an empty message on success.
 const setupWindowHTML = `<!doctype html>
 <html>
@@ -32,7 +32,7 @@ const setupWindowHTML = `<!doctype html>
   html, body { height: 100%; }
   /* No padding on body: the strip's offset would replace it, not add to it.
      .pagebody carries the padding and the centred column, and is the scroll
-     container so its scrollbar starts below the strip — PageBodyJS is what
+     container so its scrollbar starts below the strip â€” PageBodyJS is what
      keeps it scrollable by keyboard. */
   body { padding: 0; overflow: hidden; }
   .pagebody {
@@ -84,7 +84,7 @@ const setupWindowHTML = `<!doctype html>
 </head>
 <body>
 <div class="pagebody" tabindex="-1">
-  <div class="bhead"><span class="word">Ignatius</span></div>
+  <div class="bhead"><span class="word">Pipo</span></div>
   <div class="center">
     <div class="formbox">
       <div class="eyebrow">Self-hosted</div>
@@ -117,7 +117,7 @@ const setupWindowHTML = `<!doctype html>
       // Structurally valid: Go is now checking it against the brain. The
       // verdict arrives via __tokenVerdict below; success closes the window.
       err.className = 'checking';
-      err.textContent = 'Checking the token with your brain…';
+      err.textContent = 'Checking the token with your brainâ€¦';
     } catch (e) {
       err.textContent = (e && e.message) ? e.message : String(e);
       btn.disabled = false;

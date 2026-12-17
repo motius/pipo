@@ -136,7 +136,7 @@ export type RealtimeVoiceConfig = {
 export type VoiceConfig = {
   /**
    * Wake-word engine used by the browser UI.
-   *  - "openwakeword": local on-device model (default, private).
+   *  - "openwakeword": local on-device model (default, private; wake phrase: "Hey Ignatius").
    *  - "webspeech":    browser SpeechRecognition (Chromium only; streams audio
    *                    to the browser vendor's cloud for transcription).
    *  - "auto":         prefer webspeech when available, fall back to openwakeword.

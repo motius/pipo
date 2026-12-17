@@ -1,10 +1,10 @@
-package main
+﻿package main
 
 // First-run window, hosted-first (pipo).
 //
 // When no token is configured the sidecar starts the handshake and opens the
 // hosted connect page (Clerk login, plan/checkout for a first device) in the
-// SYSTEM browser — not in this webview: the embedded engine drops
+// SYSTEM browser â€” not in this webview: the embedded engine drops
 // window.open, so Clerk's Google SSO popup silently no-oped, and Google
 // rejects OAuth from embedded webviews regardless. The webview only ever
 // shows the local shell, which tracks progress while the nonce long-poll
@@ -16,7 +16,7 @@ package main
 // showing. This window now only ever shows local documents, but `submitToken`
 // stays gated to the LOCAL token form (selfHostFormActive) as defense in
 // depth against a compromised shell document, and `openConnectPage` takes no
-// arguments — it can only launch the Go-held pinned connect URL.
+// arguments â€” it can only launch the Go-held pinned connect URL.
 
 import (
 	"context"
@@ -37,7 +37,7 @@ import (
 
 // hostedShellHTML is the local page shown while the handshake registers (and
 // as the fallback surface for errors). Monochrome Lab (brand_css.go): a
-// centered status screen whose Pebble mirrors the machine's state — breathing
+// centered status screen whose Pebble mirrors the machine's state â€” breathing
 // red while contacting pipo, white think-ring while sign-in runs in the
 // browser, fast red on error. The /*__BOOT__*/ placeholder lets
 // hostedShellWithError bake an error into the document itself - an Eval
@@ -53,7 +53,7 @@ const hostedShellHTML = `<!doctype html>
   html, body { height: 100%; }
   /* No padding on body: the strip's offset would replace it, not add to it.
      .pagebody carries the padding and the centred column, and is the scroll
-     container so its scrollbar starts below the strip — PageBodyJS is what
+     container so its scrollbar starts below the strip â€” PageBodyJS is what
      keeps it scrollable by keyboard. */
   body { padding: 0; overflow: hidden; }
   .pagebody {
@@ -100,7 +100,7 @@ const hostedShellHTML = `<!doctype html>
 </head>
 <body>
 <div class="pagebody" tabindex="-1">
-  <div class="bhead"><span class="word">Ignatius</span></div>
+  <div class="bhead"><span class="word">Pipo</span></div>
   <div class="center">
     <div class="statusbox">
       <div class="dropwrap">
@@ -123,7 +123,7 @@ const hostedShellHTML = `<!doctype html>
   // Success terminus: the token arrived and is stored; the window is about to
   // close and the sidecar re-execs into its menu-bar-only self (no Dock icon,
   // no window). Tell the user WHERE pipo went so the disappearance doesn't
-  // read as "nothing happened" — the whole reason for this state.
+  // read as "nothing happened" â€” the whole reason for this state.
   window.__setConnected = function () {
     document.getElementById('drop').className = 'bdrop s-done';
     document.getElementById('phase').textContent = 'Connected';
@@ -160,7 +160,7 @@ const hostedShellHTML = `<!doctype html>
     document.getElementById('drop').className = ok ? 'bdrop s-think' : 'bdrop';
     document.getElementById('phase').textContent = ok ? 'Waiting for sign-in' : 'Open the link below';
     document.getElementById('status').textContent = ok
-      ? 'We opened pipo in your browser — finish signing in there. This window will continue on its own.'
+      ? 'We opened pipo in your browser â€” finish signing in there. This window will continue on its own.'
       : 'Could not open your browser automatically. Open this link yourself:';
     document.getElementById('reopen').style.display = 'block';
     var u = document.getElementById('url');
@@ -213,7 +213,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	// LIFO sandwich with the deferred Destroy above: on return, cancel() makes
 	// the handshake goroutine's HTTP calls abort promptly, Wait() joins the
 	// goroutine, and only then does Destroy free the engine. The goroutine's
-	// w.Dispatch calls check ctx only INSIDE their closures — without the join,
+	// w.Dispatch calls check ctx only INSIDE their closures â€” without the join,
 	// one concluding at the instant the window closes could Dispatch into a
 	// freed engine (the same hazard class stopReveal closes for the timer).
 	var handshakeWG sync.WaitGroup
@@ -235,7 +235,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	var token string
 
 	// The user explicitly clicked "paste your own token". Distinct from ctx,
-	// which the deferred teardown ALSO cancels — so `ctx.Err() != nil` cannot
+	// which the deferred teardown ALSO cancels â€” so `ctx.Err() != nil` cannot
 	// tell "the user opted out of hosted" from "this function is returning",
 	// and only the former may discard a delivered hosted JWT.
 	var selfHostChosen atomic.Bool
@@ -251,7 +251,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	verifyInFlight := false
 
 	// The ACTIVE handshake's nonce (set once registered server-side), read by
-	// the deep-link handler off-thread — a pipo://enroll link only counts
+	// the deep-link handler off-thread â€” a pipo://enroll link only counts
 	// when it names this exact nonce. Any page can fire deep links; only the
 	// real connect page knows the 256-bit nonce.
 	var nonceMu sync.Mutex
@@ -277,7 +277,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	// idle sources and the Cocoa main queue both survive loop exit) and drain
 	// in the process's NEXT webview loop, after Destroy has freed this
 	// engine. The ctx guard the other closures use cannot cover
-	// chooseSelfHost — it cancels ctx itself — so those two closures re-check
+	// chooseSelfHost â€” it cancels ctx itself â€” so those two closures re-check
 	// this flag instead (same pattern as webview_reveal's stopped flag).
 	// Atomic because the later loop may run on a different OS thread.
 	var torndown atomic.Bool
@@ -287,7 +287,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	// before the window vanishes and the sidecar re-execs into its menu-bar-only
 	// self. The token is already stored by the caller (correctness); this is
 	// best-effort UI, so a torn-down window just skips both steps. Runs on the
-	// caller's goroutine — the Sleep never touches the Cocoa run loop.
+	// caller's goroutine â€” the Sleep never touches the Cocoa run loop.
 	connectedThenClose := func() {
 		w.Dispatch(func() {
 			if torndown.Load() {
@@ -331,7 +331,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	if err := w.Bind("submitToken", submitTokenHandler(
 		func() bool { return selfHostFormActive && !verifyInFlight },
 		func(tok string) {
-			// Structurally valid — now prove it works against the brain it
+			// Structurally valid â€” now prove it works against the brain it
 			// names before it is persisted. A wrong-URL token used to be saved
 			// blind: the window closed and the only trace of the failure was
 			// the reconnect loop in the log. The form shows "checking" while
@@ -364,7 +364,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 
 	// Fallback for the shell's "open the sign-in page again" link: the
 	// automatic browser launch failed, or the user closed the tab. Takes no
-	// arguments — it can only relaunch the pinned URL Go already holds. The
+	// arguments â€” it can only relaunch the pinned URL Go already holds. The
 	// launch runs off-thread (it waits up to 3s for the launcher's verdict,
 	// which must not stall the UI loop), joined via handshakeWG so it cannot
 	// Dispatch into a freed engine, ctx-guarded like the handshake's closures,
@@ -385,7 +385,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 				w.Dispatch(func() {
 					// url != connectURL: the document moved on while the
 					// launch was failing (terminal error shell, or a fresh
-					// retry) — don't repaint a dead nonce's URL over it.
+					// retry) â€” don't repaint a dead nonce's URL over it.
 					if ctx.Err() != nil || url != connectURL {
 						return
 					}
@@ -445,7 +445,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 				}
 				log.Printf("[hosted] handshake register failed: %v", err)
 				if isNoSuchHostErr(err) {
-					// The hosted origin doesn't resolve at all — almost
+					// The hosted origin doesn't resolve at all â€” almost
 					// certainly a self-hosted/offline machine, not a blip.
 					// Point at the paste-a-token link instead of erroring.
 					showSelfHostHint()
@@ -457,13 +457,13 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 
 			// Registered: from here the connect page can hand a self-host
 			// token straight back to us by deep link, keyed by this nonce.
-			// Never cleared on later errors — the page for this nonce may
+			// Never cleared on later errors â€” the page for this nonce may
 			// still be open in the browser, and a deep link doesn't need the
 			// long-poll to be alive; a fresh handshake overwrites it.
 			setNonce(nonce)
 
 			// Sign-in happens in the SYSTEM browser (nonce in the URL; the
-			// connect page claims it after Clerk login) — see the header
+			// connect page claims it after Clerk login) â€” see the header
 			// comment for why not this webview. The shell stays up as the
 			// progress surface. Re-check ctx INSIDE the dispatched closures:
 			// if the user picked self-host in the gap, a late Eval must not
@@ -505,7 +505,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 				}
 				if errors.Is(err, errHandshakeResolvedLocally) {
 					// The deep-link goroutine owns the outcome (it verified,
-					// stored the token, and is closing the window) — painting
+					// stored the token, and is closing the window) â€” painting
 					// an error over its success would be a lie.
 					return
 				}
@@ -516,7 +516,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 			log.Printf("[hosted] enrollment token received via handshake")
 			// Captured HERE, not inside the Dispatch closure. By the time
 			// awaitHandshakeToken returns, the server has already marked the
-			// handshake delivered — this JWT is SPENT, and the nonce can never
+			// handshake delivered â€” this JWT is SPENT, and the nonce can never
 			// be re-polled. Losing it strands the user with a paid, enrolled
 			// instance and no way to reach it. Seen live on macOS: the token
 			// arrived, the closure never drained, and the window sat open
@@ -526,7 +526,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 			// correctness and happens unconditionally below; closing the window
 			// is UI and stays best-effort in the dispatch.
 			//
-			// Gated on the explicit opt-out rather than ctx — the deferred
+			// Gated on the explicit opt-out rather than ctx â€” the deferred
 			// teardown cancels ctx too, so a ctx check here would silently
 			// discard a valid token on an ordinary close.
 			if !selfHostChosen.Load() {
@@ -555,10 +555,10 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 		return "", fmt.Errorf("bind retryHosted: %w", err)
 	}
 
-	// Enrollment deep links (pipo://enroll — the connect page's free door):
+	// Enrollment deep links (pipo://enroll â€” the connect page's free door):
 	// the OS-launched forwarder dials our socket with the URI; nonce-match,
 	// verify against the brain, report ONLY the verdict, and on success take
-	// the token exactly like the hosted path. Listener failure is not fatal —
+	// the token exactly like the hosted path. Listener failure is not fatal â€”
 	// the page's copy-token fallback and the local paste form both still work.
 	// dl.Close() joins in-flight callbacks; each callback joins its own work
 	// into handshakeWG, so the explicit post-Run teardown below stays ordered:
@@ -609,7 +609,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	// Custom chrome before the reveal hook: the window is still hidden, so the
 	// native title bar is never composited. Safe here because every document
 	// this window shows is LOCAL (the hosted connect page opens in the user's
-	// browser, not in here) — see winchrome.Install on why that matters.
+	// browser, not in here) â€” see winchrome.Install on why that matters.
 	winchrome.Install(w)
 	stopReveal := revealWebviewOnLoad(w)
 	// LIFO with the deferred Destroy at the top: joining the reveal-timeout
@@ -621,7 +621,7 @@ func runFirstRunWindow(cfg *SidecarConfig) (string, error) {
 	w.Run() // blocks until Terminate() or the window is closed
 	torndown.Store(true)
 	// No further deep links, and no callback mid-flight past this line (Close
-	// joins them) — so the Add-into-handshakeWG below cannot race the Wait.
+	// joins them) â€” so the Add-into-handshakeWG below cannot race the Wait.
 	dl.Close()
 	// Join the handshake goroutine BEFORE reading the token, rather than
 	// leaving it to the deferred Wait: defers run after the return value is

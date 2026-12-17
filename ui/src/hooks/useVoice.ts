@@ -26,22 +26,22 @@ function normalizeTranscript(transcript: string): string {
     .trim();
 }
 
-function getWakePrefix(normalized: string): "hey pipo " | "pipo " | null {
-  if (normalized.startsWith("hey pipo ")) return "hey pipo ";
-  if (normalized.startsWith("pipo ")) return "pipo ";
+function getWakePrefix(normalized: string): "hey ignatius " | "ignatius " | null {
+  if (normalized.startsWith("hey ignatius ")) return "hey ignatius ";
+  if (normalized.startsWith("ignatius ")) return "ignatius ";
   return null;
 }
 
 /**
  * Strict matcher used during TTS playback (voiceState === "speaking").
- * Accepts bare wake phrases ("pipo", "hey pipo") or wake + a short
- * whitelisted interrupt command. Prevents pipo's own TTS from self-triggering
- * when the reply contains the word "pipo" inside a sentence.
+ * Accepts bare wake phrases ("ignatius", "hey ignatius") or wake + a short
+ * whitelisted interrupt command. Prevents ignatius's own TTS from self-triggering
+ * when the reply contains the word "ignatius" inside a sentence.
  */
 export function matchesSpeechWakePhrase(transcript: string): boolean {
   const normalized = normalizeTranscript(transcript);
   if (!normalized) return false;
-  if (normalized === "pipo" || normalized === "hey pipo") return true;
+  if (normalized === "ignatius" || normalized === "hey ignatius") return true;
 
   const prefix = getWakePrefix(normalized);
   if (!prefix) return false;
@@ -54,14 +54,14 @@ export function matchesSpeechWakePhrase(transcript: string): boolean {
 
 /**
  * Loose matcher used when idle. Accepts any utterance that starts with the
- * wake phrase, so natural "hey pipo turn off the lights" wakes in one breath
+ * wake phrase, so natural "hey ignatius turn off the lights" wakes in one breath
  * without waiting for Chrome to emit a bare-wake interim first.
- * NOT safe to use while pipo is speaking — use matchesSpeechWakePhrase there.
+ * NOT safe to use while ignatius is speaking — use matchesSpeechWakePhrase there.
  */
 export function matchesSpeechWakePrefix(transcript: string): boolean {
   const normalized = normalizeTranscript(transcript);
   if (!normalized) return false;
-  if (normalized === "pipo" || normalized === "hey pipo") return true;
+  if (normalized === "ignatius" || normalized === "hey ignatius") return true;
   return getWakePrefix(normalized) != null;
 }
 
@@ -75,12 +75,12 @@ export function matchesSpeechWakePrefix(transcript: string): boolean {
  */
 export function isSpeechStopCommand(transcript: string): boolean {
   const normalized = normalizeTranscript(transcript);
-  return normalized === "pipo stop"
-    || normalized === "hey pipo stop"
-    || normalized === "pipo quiet"
-    || normalized === "hey pipo quiet"
-    || normalized === "pipo be quiet"
-    || normalized === "hey pipo be quiet";
+  return normalized === "ignatius stop"
+    || normalized === "hey ignatius stop"
+    || normalized === "ignatius quiet"
+    || normalized === "hey ignatius quiet"
+    || normalized === "ignatius be quiet"
+    || normalized === "hey ignatius be quiet";
 }
 
 export type VoiceState =
@@ -188,7 +188,7 @@ export function shouldSpeechWakeBeRunning(inputs: {
   if (!isMicAvailable || !wakeWordEnabled || !speechRecognitionAvailable) return false;
   // Run in every state except active recording (which owns the mic for the
   // live transcript recognizer). Includes processing/wake_detected/speaking
-  // so "pipo" can interrupt mid-thought, not just kick off from idle.
+  // so "ignatius" can interrupt mid-thought, not just kick off from idle.
   if (voiceState === "recording" || voiceState === "error") return false;
   if (wakeEngine === "openwakeword") return false;
   return true; // "webspeech" or "auto" with the API available
@@ -283,7 +283,7 @@ export type UseVoiceReturn = {
   // Called by useWebSocket for TTS events
   handleTTSBinary: (data: ArrayBuffer) => void;
   handleTTSStart: (requestId: string, containsWake?: boolean, containsStop?: boolean) => void;
-  /** Mid-turn flip: a later sentence in the same TTS turn contains "pipo"
+  /** Mid-turn flip: a later sentence in the same TTS turn contains "ignatius"
    *  (and, when `containsStop`, a spoken stop phrase). */
   handleTTSContainsWake: (containsStop?: boolean) => void;
   handleTTSEnd: (requestId?: string, bargeIn?: boolean) => void;
@@ -365,15 +365,15 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
   // configured value without re-creating on every render.
   const speakingTailCooldownMsRef = useRef(speakingTailCooldownMs);
   useEffect(() => { speakingTailCooldownMsRef.current = speakingTailCooldownMs; }, [speakingTailCooldownMs]);
-  // True if the in-flight TTS turn contains "pipo" anywhere. The
+  // True if the in-flight TTS turn contains "ignatius" anywhere. The
   // daemon sets this in tts_start, and may flip false→true mid-turn via
   // tts_text when a later sentence introduces the wake word. Reset on
   // tts_end / state→idle. When true, the wake recognizer is suppressed
   // for the duration of the speaking state. When false, the recognizer
-  // stays running so a real human "pipo" can interrupt the reply.
+  // stays running so a real human "ignatius" can interrupt the reply.
   const ttsContainsWakeRef = useRef(false);
   // Same lifecycle as ttsContainsWakeRef, but for spoken *stop phrases*
-  // ("pipo, stop"). Stop phrases normally bypass the containsWake echo
+  // ("ignatius, stop"). Stop phrases normally bypass the containsWake echo
   // suppression so a human can always interrupt; when the TTS audio itself
   // says a stop phrase, that bypass must be disabled or the echo cancels
   // the playback mid-sentence.
@@ -599,7 +599,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
       const engine = new WakeWordEngine({
         baseAssetUrl: "/openwakeword/models",
         ortWasmPath: "/ort/",
-        keywords: ["hey_pipo"],
+        keywords: ["hey_ignatius"],
         detectionThreshold: 0.3,
         cooldownMs: 2000,
         debug: true,
@@ -639,7 +639,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
       // speech included.
       await withWakeMicConstraints(() => engine.start());
       setIsWakeWordReady(true);
-      console.log("[Voice] Wake word engine ready — say 'Hey pipo'");
+      console.log("[Voice] Wake word engine ready — say 'Hey Ignatius'");
     } catch (err) {
       console.warn("[Voice] Wake word init failed:", err);
       setIsWakeWordReady(false);
@@ -714,7 +714,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
         // Don't process wakes while we're already capturing the user
         // (recording owns the transcript recognizer). All other states
         // — including processing and wake_detected — accept wake events
-        // so "pipo" can interrupt mid-thought.
+        // so "ignatius" can interrupt mid-thought.
         const sNow = voiceStateRef.current;
         if (sNow === "recording") return;
         // Realtime voice streams the mic straight to OpenAI, which owns
@@ -725,7 +725,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
         // during any active realtime turn. (Idle wake still works to start one.)
         if (realtimeSessionActiveRef.current && sNow !== "idle") return;
         // Strict matcher during speaking to keep TTS echo from self-triggering;
-        // loose prefix matcher when idle so "hey pipo <command>" wakes in one breath.
+        // loose prefix matcher when idle so "hey ignatius <command>" wakes in one breath.
         const matcher = voiceStateRef.current === "speaking"
           ? matchesSpeechWakePhrase
           : matchesSpeechWakePrefix;
@@ -738,7 +738,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
           // phrase, when the "match" is almost certainly our own echo.
           const stopOnly = isSpeechStopCommand(transcript) && !ttsContainsStopRef.current;
           // Suppress normal wake matches when the speaker itself said
-          // "pipo", but let the explicit stop phrase through.
+          // "ignatius", but let the explicit stop phrase through.
           if (sNow === "speaking" && ttsContainsWakeRef.current && !stopOnly) continue;
           if (
             isWithinSpeakingTailCooldown(
@@ -852,7 +852,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
     try {
       speechWakeRef.current.start();
       speechWakeStateRef.current = "starting";
-      console.log("[Voice] Speech wake recognizer starting — say 'pipo' or 'Hey pipo'");
+      console.log("[Voice] Speech wake recognizer starting — say 'ignatius' or 'Hey ignatius'");
     } catch {
       // The browser throws if start() is called in an invalid state; the
       // reconcile effect will retry on the next relevant change.
@@ -884,7 +884,7 @@ export function useVoice({ wsRef, wakeWordEnabled = true, nativeWakeActive = fal
   // selector. Imperatively drives the OpenWakeWord side here; the speech-wake
   // recognizer is driven by the reconcile effect below. Muting forces "none";
   // a containsWake speaking turn also forces "none" because TTS playing
-  // "pipo" through speakers would self-trigger via the mic.
+  // "ignatius" through speakers would self-trigger via the mic.
   useEffect(() => {
     // Block local wake engines during a containsWake speaking turn (echo) AND
     // during ANY active realtime turn — realtime streams the mic to OpenAI and

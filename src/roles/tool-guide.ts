@@ -95,9 +95,20 @@ export function buildToolGuide({ hasSidecars, piecesManaged, machines }: ToolGui
   lines.push('');
 
   lines.push('### read_file');
-  lines.push('Read a file\'s contents as text (max 100KB).');
+  lines.push('Read a file\'s contents as text (max 100KB). Supports `start_line`, `end_line`, and `line_numbers` for targeted inspection.');
   lines.push('- `path` (required): File path');
   if (hasSidecars) lines.push('- `target`: Sidecar name or ID for remote execution');
+  lines.push('');
+
+  lines.push('### edit_file');
+  lines.push('Surgically replace an exact `old_text` snippet with `new_text` in an existing file (prefers targeted edits over full-file rewrites).');
+  lines.push('- `path`, `old_text`, `new_text` (required); `replace_all` (optional)');
+  if (hasSidecars) lines.push('- `target`: Sidecar name or ID for remote execution');
+  lines.push('');
+
+  lines.push('### search_files');
+  lines.push('Search text or regex across a directory tree, skipping node_modules, .git, build artifacts, and secret files.');
+  lines.push('- `path`, `query` (required); `regex`, `file_pattern`, `max_results` (optional)');
   lines.push('');
 
   lines.push('### write_file');
@@ -105,6 +116,14 @@ export function buildToolGuide({ hasSidecars, piecesManaged, machines }: ToolGui
   lines.push('- `path` (required): File path');
   lines.push('- `content` (required): Content to write');
   if (hasSidecars) lines.push('- `target`: Sidecar name or ID for remote execution');
+  lines.push('');
+
+  lines.push('### web_research');
+  lines.push('Fast, browser-free internet research and URL reading (`mode`: search, academic, news, weather, fetch_url). Prefer this for factual lookups, papers, weather, and static pages; use `browser_navigate` for interactive or login-gated sites.');
+  lines.push('');
+
+  lines.push('### self_learn');
+  lines.push('Persist verified facts, web findings, procedural recipes, or CLI idioms into the SQLite memory vault (`action`: learn_from_url, search_and_learn, save_fact, save_skill, save_command).');
   lines.push('');
 
   lines.push('### list_directory');

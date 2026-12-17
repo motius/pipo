@@ -1,6 +1,6 @@
-/* ═══════════════════ Cold-start splash · Brand Book III / Monochrome Lab ═══════════
-   The runtime waking up (design: pipo-loading-screens). One lockup —
-   drop, wordmark, one honest mono status line, a real hairline — in one of
+﻿/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• Cold-start splash Â· Brand Book III / Monochrome Lab â•â•â•â•â•â•â•â•â•â•â•
+   The runtime waking up (design: pipo-loading-screens). One lockup â€”
+   drop, wordmark, one honest mono status line, a real hairline â€” in one of
    five temperaments. The drop is the only colour and the only motion; it
    never disappears, it hands off to the dashboard. Uses the app theme tokens
    so it lands in light or dark. */
@@ -36,13 +36,13 @@
   border-radius: 50% !important;
   aspect-ratio: 1 / 1;
   transform: none;
-  background: rgba(99, 102, 241, 0.12);
-  border: 1px solid rgba(99, 102, 241, 0.5);
+  background: color-mix(in srgb, var(--listen) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--listen) 55%, transparent);
   -webkit-backdrop-filter: blur(8px) brightness(1.05) saturate(1.15);
   backdrop-filter: blur(8px) brightness(1.05) saturate(1.15);
-  box-shadow: inset 1.5px 1.5px 1.5px rgba(255, 255, 255, 0.9), inset -1px -1px 2px rgba(255, 255, 255, 0.4), 0 8px 24px -4px rgba(99, 102, 241, 0.4);
+  box-shadow: inset 1.5px 1.5px 1.5px rgba(255, 255, 255, 0.9), inset -1px -1px 2px rgba(255, 255, 255, 0.4), 0 8px 24px -4px color-mix(in srgb, var(--listen) 40%, transparent);
 }
-:root[data-theme="dark"] .jboot .ldrop { border-color: rgba(99, 102, 241, 0.6); box-shadow: inset 1.5px 1.5px 1.5px rgba(255, 255, 255, 0.55), 0 10px 28px -4px rgba(0, 0, 0, 0.7); }
+:root[data-theme="dark"] .jboot .ldrop { border-color: color-mix(in srgb, var(--listen) 60%, transparent); box-shadow: inset 1.5px 1.5px 1.5px rgba(255, 255, 255, 0.55), 0 10px 28px -4px rgba(0, 0, 0, 0.7); }
 .jboot .ldrop .in { position: absolute; inset: 0; border-radius: 50% !important; opacity: 0.85; }
 .jboot .ldrop .pipo-splash-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 50% !important; z-index: 1; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.28)); }
 .jboot .ldrop .ring {
@@ -65,7 +65,7 @@
 /* SUMMON */
 .jboot .st-summon .lbloom { width: 9.5em; height: 9.5em; animation: jb-bloomin 0.9s var(--ease-out, ease) both 0.2s, jb-br 2.5s var(--ease-out, ease) infinite 0.95s; }
 .jboot .st-summon .ldrop { width: 3.7em; height: 3.7em; animation: jb-formdrop 1.1s var(--ease-out, ease) both; }
-.jboot .st-summon .ldrop .in { background: radial-gradient(circle at 50% 40%, #A5B4FC, #6366F1 58%, #4338CA); animation: jb-brS 2.5s var(--ease-out, ease) infinite 0.95s; }
+.jboot .st-summon .ldrop .in { background: radial-gradient(circle at 50% 40%, #FFD9C9, var(--listen) 58%, color-mix(in srgb, var(--listen) 55%, #000)); animation: jb-brS 2.5s var(--ease-out, ease) infinite 0.95s; }
 .jboot .st-summon .lword { animation: jb-rise 0.6s var(--ease-out, ease) both 0.55s; }
 .jboot .st-summon .lstat, .jboot .st-summon .lbar { animation: jb-rise 0.6s var(--ease-out, ease) both 0.72s; }
 @keyframes jb-rise { 0% { opacity: 0; transform: translateY(0.6em); } 100% { opacity: 1; transform: none; } }

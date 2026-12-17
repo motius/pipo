@@ -1,4 +1,5 @@
 import type { STTProvider } from '../voice.ts';
+import { telegramAllowList, type AllowList } from './allow-list.ts';
 
 export type ChannelMessage = {
   id: string;
@@ -125,13 +126,16 @@ export class TelegramAdapter implements ChannelAdapter {
   private baseUrl: string;
   private pollingInterval: number = 1000;
   private sttProvider: STTProvider | null = null;
-  private allowedUsers: number[];
+  private allowList: AllowList<number>;
 
-  constructor(token: string, opts?: { sttProvider?: STTProvider; allowedUsers?: number[] }) {
+  constructor(token: string, opts?: { sttProvider?: STTProvider; allowedUsers?: unknown }) {
     this.token = token;
     this.baseUrl = `https://api.telegram.org/bot${token}`;
     this.sttProvider = opts?.sttProvider ?? null;
-    this.allowedUsers = opts?.allowedUsers ?? [];
+    this.allowList = telegramAllowList(opts?.allowedUsers);
+    for (const problem of this.allowList.problems) {
+      console.warn(`[TelegramAdapter] allowed_users: ${problem}`);
+    }
   }
 
   setSTTProvider(provider: STTProvider): void {
@@ -274,8 +278,10 @@ export class TelegramAdapter implements ChannelAdapter {
 
     const { message } = update;
 
-    // Security: check allowed users
-    if (this.allowedUsers.length > 0 && !this.allowedUsers.includes(message.from.id)) {
+    // Security: closed by default. Only IDs named in allowed_users may chat;
+    // a missing, empty or malformed list locks the channel (the ChannelService
+    // refuses to start it at all, and this gate fails closed regardless).
+    if (!this.allowList.restricted || !this.allowList.ids.includes(message.from.id)) {
       console.log(`[TelegramAdapter] Ignoring message from unauthorized user: ${message.from.id} (${message.from.username ?? message.from.first_name})`);
       return;
     }

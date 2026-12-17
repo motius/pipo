@@ -164,12 +164,12 @@ export function sweepExpiredVoiceConfirmations<W>(
  */
 const VOICE_STOP_PHRASES = new Set([
   'stop',
-  'pipo stop',
-  'hey pipo stop',
-  'pipo be quiet',
-  'hey pipo be quiet',
-  'pipo quiet',
-  'hey pipo quiet',
+  'ignatius stop',
+  'hey ignatius stop',
+  'ignatius be quiet',
+  'hey ignatius be quiet',
+  'ignatius quiet',
+  'hey ignatius quiet',
 ]);
 
 export function isVoiceStopCommand(transcript: string): boolean {
@@ -1321,11 +1321,11 @@ CRITICAL — when in genuine doubt between "make in a new project" vs "add to th
         }
 
         // Wake-phrase self-trigger guard: tell the UI whether this
-        // sentence contains "pipo" so it can suppress the wake
+        // sentence contains "Ignatius" so it can suppress the wake
         // recognizer for the duration of the audio (otherwise TTS
         // playback echoes through the mic and self-triggers).
         const sentenceHasWake = containsWakePhrase(sentence);
-        // A spoken stop phrase ("say 'pipo, stop'…") would echo through the
+        // A spoken stop phrase ("say 'ignatius, stop'…") would echo through the
         // mic and hit the UI's stop-phrase bypass, cancelling the very reply
         // that's explaining it. Flag it so the UI suppresses stop matches too.
         const sentenceHasStop = containsStopPhrase(sentence);
@@ -1340,9 +1340,9 @@ CRITICAL — when in genuine doubt between "make in a new project" vs "add to th
             timestamp: Date.now(),
           });
         } else if (sentenceHasWake) {
-          // Subsequent sentence in the same turn that contains "pipo" —
+          // Subsequent sentence in the same turn that contains "Ignatius" —
           // notify so the UI can flip suppression on mid-turn. (We never
-          // un-suppress mid-turn because earlier audio with "pipo" may
+          // un-suppress mid-turn because earlier audio with "Ignatius" may
           // still be in the speaker buffer.)
           this.wsServer.sendToClient(ws, {
             type: 'tts_text',
@@ -2105,7 +2105,7 @@ CRITICAL — when in genuine doubt between "make in a new project" vs "add to th
     console.log('[WSService] Voice transcript:', trimmed);
 
     // Hard interrupt is transport control, not a conversational turn. Do it
-    // before transcript echo/classification so "pipo stop" never produces a
+    // before transcript echo/classification so "ignatius stop" never produces a
     // user bubble, an LLM answer, or another overlapping TTS stream.
     if (isVoiceStopCommand(trimmed)) {
       this.cancelActiveChat(ws, 'voice');

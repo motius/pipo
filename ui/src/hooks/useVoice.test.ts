@@ -12,50 +12,50 @@ import {
 
 describe("isSpeechStopCommand", () => {
   test("recognizes direct stop/quiet commands", () => {
-    expect(isSpeechStopCommand("pipo stop")).toBe(true);
-    expect(isSpeechStopCommand("Hey pipo, stop!")).toBe(true);
-    expect(isSpeechStopCommand("pipo be quiet")).toBe(true);
+    expect(isSpeechStopCommand("ignatius stop")).toBe(true);
+    expect(isSpeechStopCommand("Hey ignatius, stop!")).toBe(true);
+    expect(isSpeechStopCommand("ignatius be quiet")).toBe(true);
   });
 
   test("does not turn ordinary wake phrases into stop-only commands", () => {
-    expect(isSpeechStopCommand("pipo")).toBe(false);
-    expect(isSpeechStopCommand("pipo what time is it")).toBe(false);
+    expect(isSpeechStopCommand("ignatius")).toBe(false);
+    expect(isSpeechStopCommand("ignatius what time is it")).toBe(false);
   });
 });
 
 describe("matchesSpeechWakePhrase (strict; used during TTS playback)", () => {
   test("accepts direct wake phrases", () => {
-    expect(matchesSpeechWakePhrase("pipo")).toBe(true);
-    expect(matchesSpeechWakePhrase("hey pipo")).toBe(true);
-    expect(matchesSpeechWakePhrase("pipo, stop")).toBe(true);
-    expect(matchesSpeechWakePhrase("Hey pipo, hold on")).toBe(true);
+    expect(matchesSpeechWakePhrase("ignatius")).toBe(true);
+    expect(matchesSpeechWakePhrase("hey ignatius")).toBe(true);
+    expect(matchesSpeechWakePhrase("ignatius, stop")).toBe(true);
+    expect(matchesSpeechWakePhrase("Hey ignatius, hold on")).toBe(true);
   });
 
-  test("rejects longer sentences that merely mention pipo (echo protection)", () => {
-    expect(matchesSpeechWakePhrase("pipo is already working on that")).toBe(false);
-    expect(matchesSpeechWakePhrase("Can you tell pipo to send that")).toBe(false);
-    expect(matchesSpeechWakePhrase("I said pipo in the middle of a sentence")).toBe(false);
-    expect(matchesSpeechWakePhrase("Hey pipo can you help")).toBe(false);
+  test("rejects longer sentences that merely mention ignatius (echo protection)", () => {
+    expect(matchesSpeechWakePhrase("ignatius is already working on that")).toBe(false);
+    expect(matchesSpeechWakePhrase("Can you tell ignatius to send that")).toBe(false);
+    expect(matchesSpeechWakePhrase("I said ignatius in the middle of a sentence")).toBe(false);
+    expect(matchesSpeechWakePhrase("Hey ignatius can you help")).toBe(false);
   });
 });
 
 describe("matchesSpeechWakePrefix (loose; used when idle)", () => {
   test("accepts bare wake phrases", () => {
-    expect(matchesSpeechWakePrefix("pipo")).toBe(true);
-    expect(matchesSpeechWakePrefix("hey pipo")).toBe(true);
+    expect(matchesSpeechWakePrefix("ignatius")).toBe(true);
+    expect(matchesSpeechWakePrefix("hey ignatius")).toBe(true);
   });
 
   test("accepts wake phrase followed by any command in one utterance", () => {
-    expect(matchesSpeechWakePrefix("hey pipo turn off the lights")).toBe(true);
-    expect(matchesSpeechWakePrefix("pipo what's the weather")).toBe(true);
-    expect(matchesSpeechWakePrefix("Hey pipo, play some music")).toBe(true);
-    expect(matchesSpeechWakePrefix("pipo can you help me")).toBe(true);
+    expect(matchesSpeechWakePrefix("hey ignatius turn off the lights")).toBe(true);
+    expect(matchesSpeechWakePrefix("ignatius what's the weather")).toBe(true);
+    expect(matchesSpeechWakePrefix("Hey ignatius, play some music")).toBe(true);
+    expect(matchesSpeechWakePrefix("ignatius can you help me")).toBe(true);
   });
 
-  test("rejects utterances that merely contain pipo mid-sentence", () => {
-    expect(matchesSpeechWakePrefix("Can you tell pipo to send that")).toBe(false);
-    expect(matchesSpeechWakePrefix("I said pipo in the middle of a sentence")).toBe(false);
-    expect(matchesSpeechWakePrefix("that was pipo talking")).toBe(false);
+  test("rejects utterances that merely contain ignatius mid-sentence", () => {
+    expect(matchesSpeechWakePrefix("Can you tell ignatius to send that")).toBe(false);
+    expect(matchesSpeechWakePrefix("I said ignatius in the middle of a sentence")).toBe(false);
+    expect(matchesSpeechWakePrefix("that was ignatius talking")).toBe(false);
   });
 
   test("rejects empty or whitespace-only transcripts", () => {
@@ -66,19 +66,19 @@ describe("matchesSpeechWakePrefix (loose; used when idle)", () => {
 
 describe("matcher normalization (shared by both matchers)", () => {
   test("handles mixed case and surrounding whitespace", () => {
-    expect(matchesSpeechWakePrefix("   HEY pipo   ")).toBe(true);
-    expect(matchesSpeechWakePhrase("   pipo, STOP!   ")).toBe(true);
+    expect(matchesSpeechWakePrefix("   HEY ignatius   ")).toBe(true);
+    expect(matchesSpeechWakePhrase("   ignatius, STOP!   ")).toBe(true);
   });
 
   test("collapses stacked punctuation and multiple spaces", () => {
-    expect(matchesSpeechWakePhrase("pipo... stop!!")).toBe(true);
-    expect(matchesSpeechWakePrefix("hey   pipo    play   music")).toBe(true);
+    expect(matchesSpeechWakePhrase("ignatius... stop!!")).toBe(true);
+    expect(matchesSpeechWakePrefix("hey   ignatius    play   music")).toBe(true);
   });
 
-  test("is not fooled by mid-word 'pipo' substrings", () => {
-    // "starpipo" is one token; without a word boundary it must not match.
-    expect(matchesSpeechWakePrefix("starpipo")).toBe(false);
-    expect(matchesSpeechWakePhrase("starpipo stop")).toBe(false);
+  test("is not fooled by mid-word 'ignatius' substrings", () => {
+    // "starignatius" is one token; without a word boundary it must not match.
+    expect(matchesSpeechWakePrefix("starignatius")).toBe(false);
+    expect(matchesSpeechWakePhrase("starignatius stop")).toBe(false);
   });
 });
 
@@ -227,7 +227,7 @@ describe("isWithinSpeakingTailCooldown", () => {
 
 describe("planContainsWakeFlip — regression boundary for the mid-turn cooldown stamp bug", () => {
   // Background: when a TTS turn enters `speaking` with containsWake=false
-  // and a later sentence introduces "pipo", the daemon flips containsWake
+  // and a later sentence introduces "ignatius", the daemon flips containsWake
   // to true via a ref write. The exit-stamp effect inside useVoice
   // registers a cleanup function based on the predicate at setup time, so
   // a flag flip via ref does NOT re-run the effect — meaning when the turn

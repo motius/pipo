@@ -1,7 +1,7 @@
-/**
+﻿/**
  * Client-side view model for the Skills Room: grouping the flat card list
  * into the Domain/Group hierarchy the tree renders, plus the search filter
- * the grid and tree share. Pure and deterministic — mirrors the FounderOS
+ * the grid and tree share. Pure and deterministic â€”.
  * SkillHierarchy contract (counts, names, and groups are real; a query dims
  * non-matching leaves) over pipo's vault projection.
  */
@@ -43,8 +43,8 @@ export function splitGroupPath(group: string): [string, string] {
 }
 
 /**
- * Build the Domain → Group → skills tree. Domains sort by skill count desc
- * then name; groups likewise inside their domain (the FounderOS ordering, so
+ * Build the Domain â†’ Group â†’ skills tree. Domains sort by skill count desc
+ * then name; groups likewise inside their domain, so
  * the busiest branches lead the tree).
  */
 export function buildSkillTree(cards: SkillCardData[]): SkillDomainNode[] {

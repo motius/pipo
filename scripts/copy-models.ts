@@ -15,9 +15,11 @@ for (const name of ["melspectrogram.onnx", "embedding_model.onnx", "silero_vad.o
   await copyFile(join(modelsSource, name), join(modelsTarget, name));
 }
 
+// The dependency ships a legacy acoustic model; publish it in Pipo under the
+// Ignatius asset name so no upstream branding reaches the browser bundle.
 const wakeWord = (await readdir(modelsSource)).find((name) => /^hey_.*_v0\.1\.onnx$/i.test(name));
 if (!wakeWord) throw new Error(`No wake-word model found in ${modelsSource}`);
-await copyFile(join(modelsSource, wakeWord), join(modelsTarget, "hey_pipo_v0.1.onnx"));
+await copyFile(join(modelsSource, wakeWord), join(modelsTarget, "hey_ignatius_v0.1.onnx"));
 
 for (const name of [
   "ort-wasm-simd-threaded.jsep.wasm",

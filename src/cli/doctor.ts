@@ -151,22 +151,39 @@ export async function runDoctor(): Promise<void> {
     results.push({ name: 'LLM Connectivity', status: 'skip', message: 'No providers configured' });
   }
 
-  // ── Check 6: Browser (Chromium/Chrome) ────────────────────────────
+  // ── Check 6: Browser (Chromium/Chrome/Edge) ──────────────────────
 
-  const browserPaths = process.platform === 'darwin'
-    ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
-    : ['/usr/bin/chromium-browser', '/usr/bin/chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'];
+  const browserPaths = process.platform === 'win32'
+    ? [
+        join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Google\\Chrome\\Application\\chrome.exe'),
+        join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Google\\Chrome\\Application\\chrome.exe'),
+        join(process.env.LOCALAPPDATA ?? join(homedir(), 'AppData\\Local'), 'Google\\Chrome\\Application\\chrome.exe'),
+        join(process.env['ProgramFiles(x86)'] ?? 'C:\\Program Files (x86)', 'Microsoft\\Edge\\Application\\msedge.exe'),
+        join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Microsoft\\Edge\\Application\\msedge.exe'),
+      ]
+    : process.platform === 'darwin'
+      ? ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium']
+      : ['/usr/bin/chromium-browser', '/usr/bin/chromium', '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable'];
 
   const foundBrowser = browserPaths.find(p => existsSync(p));
   if (foundBrowser) {
     results.push({ name: 'Browser', status: 'ok', message: foundBrowser });
   } else {
-    // Try which
-    const which = Bun.spawnSync(['which', 'chromium-browser']);
-    if (which.exitCode === 0) {
-      results.push({ name: 'Browser', status: 'ok', message: which.stdout.toString().trim() });
+    const probeBins = process.platform === 'win32'
+      ? [['where.exe', 'chrome'], ['where.exe', 'msedge']]
+      : [['which', 'chromium-browser'], ['which', 'google-chrome']];
+    let probed: string | null = null;
+    for (const cmd of probeBins) {
+      const res = Bun.spawnSync(cmd);
+      if (res.exitCode === 0) {
+        const line = res.stdout.toString().split(/\r?\n/)[0]?.trim();
+        if (line) { probed = line; break; }
+      }
+    }
+    if (probed) {
+      results.push({ name: 'Browser', status: 'ok', message: probed });
     } else {
-      results.push({ name: 'Browser', status: 'warn', message: 'Chromium/Chrome not found. Browser tools will be limited.' });
+      results.push({ name: 'Browser', status: 'warn', message: 'Chromium/Chrome/Edge not found. Browser tools will be limited.' });
     }
   }
 

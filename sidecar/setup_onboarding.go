@@ -1,11 +1,11 @@
-package main
+﻿package main
 
 // First-launch onboarding wizard (`pipo --setup`), launched by the installer
 // right after it places the app. Walks the user through the OS permissions the
 // sidecar needs and the start-at-login choice, then hands back to the normal
 // startup path (main.go re-execs via restartAfterSetup).
 //
-// Runs pre-tray on the process's own UI loop via webviewui.RunWindow — the
+// Runs pre-tray on the process's own UI loop via webviewui.RunWindow â€” the
 // same constraint as the hosted first-run window. The permission checks and
 // requests live in setup_permissions_{darwin,other}.go; on macOS the grants
 // bind to THIS bundle's identity, which is exactly why the installer defers
@@ -127,7 +127,7 @@ func runOnboarding(cfg *SidecarConfig) {
 		// Onboarding is a convenience, not a gate: if no window can be shown the
 		// sidecar must still start. Permissions are then requested lazily on
 		// first use, as they were before --setup existed.
-		log.Println("[setup] no window available — skipping onboarding and starting normally")
+		log.Println("[setup] no window available â€” skipping onboarding and starting normally")
 	}
 }
 
@@ -149,7 +149,7 @@ const onboardingWindowHTML = `<!doctype html>
   /* No padding on body: the strip's offset would replace it, not add to it,
      leaving the first element flush against the bar. The padding lives on
      .pagebody, which is also the scroll container so its scrollbar starts
-     below the strip — and which PageBodyJS keeps scrollable by keyboard. */
+     below the strip â€” and which PageBodyJS keeps scrollable by keyboard. */
   body { padding: 0; overflow: hidden; font-size: 13px; }
   .pagebody { height: 100%; overflow-y: auto; padding: 26px 22px 24px; }
   .hero { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
@@ -189,9 +189,9 @@ const onboardingWindowHTML = `<!doctype html>
 <div class="pagebody" tabindex="-1">
   <div class="hero">
     <span class="bdrop" id="pebble"><span class="in"></span><span class="ring"></span></span>
-    <h1>Welcome to <span class="word">Ignatius</span></h1>
+    <h1>Welcome to <span class="word">Pipo</span></h1>
   </div>
-  <p class="sub" id="intro">pipo needs a few permissions to see, hear, and notify on this machine. Grant each one below — rows turn green as you go. You can change any of this later in System Settings.</p>
+  <p class="sub" id="intro">pipo needs a few permissions to see, hear, and notify on this machine. Grant each one below â€” rows turn green as you go. You can change any of this later in System Settings.</p>
 
   <div class="sec" id="permSec">Permissions</div>
   <div class="panel" id="permPanel">
@@ -204,7 +204,7 @@ const onboardingWindowHTML = `<!doctype html>
       <div class="sv7"><span class="dot" data-dot="microphone"></span><button class="sbtn" onclick="grant('microphone')">Allow</button></div>
     </div>
     <div class="srow" id="row-screen">
-      <div class="sl7"><div class="a">Screen Recording</div><div class="b">Ambient screen awareness. macOS opens a toggle in System Settings — flip it on for pipo.</div></div>
+      <div class="sl7"><div class="a">Screen Recording</div><div class="b">Ambient screen awareness. macOS opens a toggle in System Settings â€” flip it on for pipo.</div></div>
       <div class="sv7"><span class="dot" data-dot="screen"></span><button class="sbtn" onclick="grantViaPane('screen')">Open Settings</button></div>
     </div>
     <div class="srow" id="row-accessibility">
@@ -216,7 +216,7 @@ const onboardingWindowHTML = `<!doctype html>
   <div class="sec">Startup</div>
   <div class="panel">
     <div class="srow">
-      <div class="sl7"><div class="a">Start at login</div><div class="b">Launch the sidecar automatically when you log in — pipo only helps while it's running.</div></div>
+      <div class="sl7"><div class="a">Start at login</div><div class="b">Launch the sidecar automatically when you log in â€” pipo only helps while it's running.</div></div>
       <div class="sv7"><label class="sw"><input type="checkbox" id="autostart" checked><span class="track"></span></label></div>
     </div>
   </div>
@@ -247,7 +247,7 @@ const onboardingWindowHTML = `<!doctype html>
       document.getElementById('permSec').style.display = 'none';
       document.getElementById('permPanel').style.display = 'none';
       document.getElementById('intro').textContent =
-        'One choice and you are done — Windows and Linux ask for permissions the first time pipo needs them.';
+        'One choice and you are done â€” Windows and Linux ask for permissions the first time pipo needs them.';
     }
     document.getElementById('pebble').className =
       'bdrop' + (rows.every(function (n) { return st[n] === 'granted' || st[n] === 'na'; }) ? ' s-done' : '');

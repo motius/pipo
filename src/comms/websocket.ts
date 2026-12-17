@@ -7,6 +7,9 @@ import type { SidecarManager } from '../sidecar/manager.ts';
 import { PANEL_SESSION_COOKIE } from '../sidecar/panel-sessions.ts';
 import { getCookie } from '../util/cookie.ts';
 import { rejectsCrossSiteWrite } from './cross-site-guard.ts';
+import { withSecurityHeaders } from './security-headers.ts';
+import { isServiceWorkerScriptRequest, serviceWorkerKillSwitch } from './service-worker-kill-switch.ts';
+import { isOpenAccessHostAllowed } from './open-access-host.ts';
 
 /** Constant-time string comparison to prevent timing attacks */
 export type WSMessage = {
@@ -247,11 +250,22 @@ export class WebSocketServer {
       idleTimeout: 30, // seconds — prevent timeout during heavy processing (OCR, PowerShell)
 
       async fetch(req, server) {
+        // Every HTTP response leaves through withSecurityHeaders (framing +
+        // nosniff + referrer policy), except upgraded sockets which return
+        // undefined. Any response a route already set is left alone.
+        const res = await (async (): Promise<Response | undefined> => {
         const url = new URL(req.url);
         const pathname = url.pathname;
         /** Set by the auth block when this request carried a live panel
          *  session; read by the /ws upgrade to bind the socket to it. */
         let panelSessionId: string | null = null;
+
+        // No route on this origin may serve a service worker. A site preview
+        // (agent-authored code) could otherwise register a root-scoped worker
+        // that controls every dashboard page long after the preview closes.
+        // Handled before auth and routing: the kill switch is harmless to
+        // anyone and must also evict a worker left by an older build.
+        if (isServiceWorkerScriptRequest(req)) return serviceWorkerKillSwitch();
 
         // 0. Sidecar WebSocket upgrade (has its own JWT auth)
         if (pathname === '/sidecar/connect' && self.sidecarManager) {
@@ -297,6 +311,21 @@ export class WebSocketServer {
             return Response.json({ error: 'mint failed' }, { status: 500 });
           }
           return Response.json({ access_token: minted.token, expires_in: minted.expiresIn });
+        }
+
+        // 0c. Open access serves anyone who reaches the socket, so a DNS-rebound
+        //     name must not count as reaching it (open-access-host.ts).
+        //     Public routes keep their own checks and are reached through
+        //     tunnels on any name by design.
+        //     Exempt by PATH only: isPublicRoute also passes every OPTIONS
+        //     request, and the dev-server proxies below forward OPTIONS.
+        if (self.insecureOpenAccess && !self.unixPath && !isPublicRoute(pathname, 'GET') && !isPublicRoute(pathname, 'POST')
+          && !isOpenAccessHostAllowed(req.headers.get('host'), { corsOrigin: self.corsOrigin })) {
+          return new Response(
+            'Forbidden: while auth.insecure_open_access is on, pipo answers only on localhost, an IP address, or the host of daemon.public_url. '
+            + 'Open it by one of those, or set daemon.public_url to the address you use.',
+            { status: 403 },
+          );
         }
 
         // 1. Auth check. A request is authorized by a PANEL SESSION cookie
@@ -419,7 +448,7 @@ export class WebSocketServer {
             }
             // WebSocket upgrade for HMR — bridge to dev server
             if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
-              const targetUrl = self.siteProxy.getWebSocketTarget(match.projectId, match.subPath);
+              const targetUrl = self.siteProxy.getWebSocketTarget(match.projectId, match.subPath, url.search);
               if (!targetUrl) {
                 return new Response('Dev server not running', { status: 502 });
               }
@@ -554,7 +583,7 @@ export class WebSocketServer {
         if (self.siteProxy) {
           // WebSocket upgrade (e.g. Vite HMR)
           if (req.headers.get('upgrade')?.toLowerCase() === 'websocket') {
-            const targetUrl = self.siteProxy.getWebSocketTargetFromCookie(req, pathname);
+            const targetUrl = self.siteProxy.getWebSocketTargetFromCookie(req, pathname, url.search);
             if (targetUrl) {
               const success = server.upgrade(req, {
                 // panel_session so a revoked device's dev-server bridge is hung up on
@@ -570,6 +599,16 @@ export class WebSocketServer {
         }
 
         return new Response('Not Found', { status: 404 });
+        })();
+        return res ? withSecurityHeaders(res) : res;
+      },
+
+      // Anything a route throws that it did not catch itself. Without this Bun
+      // answers with its default 500, which carries none of the headers above
+      // and, without NODE_ENV=production, is an HTML page quoting source paths.
+      error(err) {
+        console.error('[WebSocketServer] Unhandled request error:', err);
+        return withSecurityHeaders(Response.json({ error: 'Something went wrong on our side. Try again.' }, { status: 500 }));
       },
 
       websocket: {

@@ -91,7 +91,7 @@ bun run start
 
 What you get:
 
-- **Pebble** — a small paper-toned disc that follows your cursor. Wake-word ("Hey pipo"), `Ctrl+Shift+Space`, or click summons it. Long-press the disc to blind awareness instantly (privacy toggle); the eye glyph next to it shows when pipo is actively reading your screen.
+- **Pebble** — a small paper-toned disc that follows your cursor. Wake-word ("Hey Ignatius"), `Ctrl+Shift+Space`, or click summons it. Long-press the disc to blind awareness instantly (privacy toggle); the eye glyph next to it shows when pipo is actively reading your screen.
 - **Native windows** — supported dashboard rooms can open as native companion windows via voice ("open settings", "show me workflows") or `Ctrl+Shift+K`, where the sidecar platform supports them.
 
   Both hotkeys changed in #563: they used to be `Ctrl+Space` and `Ctrl+K`, which collide with macOS's "select the previous input source" and with the system-wide Emacs kill-line binding that every text field honours. Set `pebble.summon_hotkey` / `pebble.palette_hotkey` in `~/.pipo/config.yaml` to change them, or to `off` to have none. One cost worth knowing on **Windows and Linux**, where a hotkey is grabbed exclusively: while pipo runs it takes `Ctrl+Shift+K` away from Firefox's Web Console and VS Code's delete-line, and `Ctrl+Shift+Space` away from VS Code's parameter hints and Word's non-breaking space. On macOS those apps use Cmd for all four, so nothing is taken. See [docs/PEBBLE_HOTKEYS.md](docs/PEBBLE_HOTKEYS.md).
@@ -428,7 +428,7 @@ The tag triggers [release-exec.yml](.github/workflows/release-exec.yml): it vali
 
 **Multi-Agent Hierarchy** — `delegate_task` and `manage_agents` tools. An AgentTaskManager coordinates specialist roles. Sub-agents are denied governed actions — authority stays with the top-level agent.
 
-**Voice Interface** — Edge TTS or ElevenLabs with streaming sentence-by-sentence playback. Binary WebSocket protocol carries mic audio (WebM) and TTS audio (MP3) on the same connection. Wake word via openwakeword (ONNX, runs in-browser).
+**Voice Interface** — Edge TTS or ElevenLabs with streaming sentence-by-sentence playback. Binary WebSocket protocol carries mic audio (WebM) and TTS audio (MP3) on the same connection. The spoken wake word is **“Hey Ignatius”**: the sidecar-native path recognizes it via daemon STT, and the browser fallback uses the Ignatius-named openwakeword asset (ONNX, runs in-browser).
 
 **Continuous Awareness** — Full desktop capture at 5-10 second intervals. Hybrid OCR (Tesseract.js) + Cloud Vision. Struggle detection, activity session inference, entity-linked context graph. Proactive suggestions and an overlay widget.
 

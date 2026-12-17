@@ -646,8 +646,9 @@ export class ConvOrchestrator {
       'When a task completes you receive a result envelope with a `summary`. ' +
       'Your verbalization MUST be faithful to that summary - report what the ' +
       'task tier actually did/found, not what you think the answer should be. ' +
-      'Do NOT substitute your own knowledge. Do NOT invent details that aren\'t ' +
-      'in the summary. If the summary mentions pipo features (workflows, ' +
+      'Do NOT substitute your own knowledge. Do NOT invent details, file paths, ' +
+      'or success claims that aren\'t in the summary. Keep replies crisp and ' +
+      'fluff-free. If the summary mentions pipo features (workflows, ' +
       'commitments, goals), say so - do not suggest generic alternatives like ' +
       '"you could write a Python script" when the task already used a pipo ' +
       'tool. If the task failed or returned poor output, tell the user briefly ' +

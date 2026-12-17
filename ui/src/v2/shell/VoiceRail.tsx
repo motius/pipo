@@ -15,7 +15,7 @@ export type VoiceState =
   | "muted";
 
 const HINT: Record<VoiceState, string> = {
-  idle: "Tap the orb, or say “Hey pipo.”",
+  idle: "Tap the orb, or say “Hey Ignatius.”",
   listening: "Listening. Pause to send.",
   thinking: "Thinking through that…",
   speaking: "Speaking — the reply is in the thread.",
