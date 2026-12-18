@@ -451,17 +451,21 @@ export class SidecarManager implements Service {
         } catch {}
       }
 
-      const enrolled = this.listEnrolled();
+      const enrolled = this.listSidecars();
       let token = existingToken;
 
       if (!token || enrolled.length === 0) {
+        const { privateKey, publicKey, publicJwk } = this;
+        if (!privateKey || !publicKey || !publicJwk) throw new Error('SidecarManager not started');
+        if (!this.brainUrl) throw new Error('Brain URL not configured — call setBrainUrl() first');
+
         const res = await enrollDevice(this.dataDir, this.brainUrl, name, {
           onExisting: 'upsert',
           rotate: false,
           keys: {
-            privateKey: this.privateKey,
-            publicKey: this.publicKey!,
-            publicJwk: this.publicJwk,
+            privateKey,
+            publicKey,
+            publicJwk,
             keyId: this.keyId,
           },
         });

@@ -1,4 +1,4 @@
-import type { pipoConfig } from '../config/types.ts';
+import type { LLMProviderEntry, pipoConfig } from '../config/types.ts';
 import { discoverAmbientGitHubToken, GITHUB_MODELS_BASE_URL } from './github-models.ts';
 import { getSetting, setSetting } from '../vault/settings.ts';
 import { setSecret, hasSecret } from '../vault/keychain.ts';
@@ -14,8 +14,19 @@ export async function ensureFreeGitHubModels(config: pipoConfig): Promise<void> 
   const token = discoverAmbientGitHubToken();
   if (!token) return;
 
-  const currentProviders = getSetting<Record<string, any>>(SETTING_PROVIDERS) || config.llm.providers || {};
-  const currentDefault = getSetting<string>(SETTING_DEFAULT) || config.llm.default;
+  let currentProviders: Record<string, LLMProviderEntry> = config.llm.providers ?? {};
+  const storedProviders = getSetting(SETTING_PROVIDERS);
+  if (storedProviders) {
+    try {
+      const parsed: unknown = JSON.parse(storedProviders);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        currentProviders = parsed as Record<string, LLMProviderEntry>;
+      }
+    } catch (err) {
+      console.warn('[LLM] Failed to parse stored providers JSON during GitHub Models setup:', err);
+    }
+  }
+  const currentDefault = getSetting(SETTING_DEFAULT) || config.llm.default;
 
   // If github provider already has a key in keychain or config, we're good
   if (hasSecret('llm.provider.github.api_key') && currentProviders['github']) {
@@ -37,7 +48,7 @@ export async function ensureFreeGitHubModels(config: pipoConfig): Promise<void> 
     };
 
     setSecret('llm.provider.github.api_key', token);
-    setSetting(SETTING_PROVIDERS, updated);
+    setSetting(SETTING_PROVIDERS, JSON.stringify(updated));
 
     if (!currentDefault || currentDefault.startsWith('pipo:')) {
       setSetting(SETTING_DEFAULT, 'github:gpt-4o-mini');
