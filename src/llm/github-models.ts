@@ -18,6 +18,7 @@
 
 import { OpenAICompatibleProvider } from './openai-compatible.ts';
 import type { LLMResponse, LLMMessage, LLMOptions, LLMStreamEvent } from './provider.ts';
+import { sanitizedEnv } from '../util/subprocess-env.ts';
 
 export const GITHUB_MODELS_BASE_URL = 'https://models.inference.ai.azure.com';
 
@@ -47,7 +48,7 @@ export function discoverAmbientGitHubToken(): string | null {
 
   // 2. Try GitHub CLI (gh auth token)
   try {
-    const proc = Bun.spawnSync(['gh', 'auth', 'token']);
+    const proc = Bun.spawnSync(['gh', 'auth', 'token'], { env: sanitizedEnv() });
     if (proc.exitCode === 0) {
       const token = new TextDecoder().decode(proc.stdout).trim();
       if (token) return token;
@@ -59,6 +60,7 @@ export function discoverAmbientGitHubToken(): string | null {
     const input = 'protocol=https\nhost=github.com\n\n';
     const proc = Bun.spawnSync(['git', 'credential', 'fill'], {
       stdin: new TextEncoder().encode(input),
+      env: sanitizedEnv(),
     });
     if (proc.exitCode === 0) {
       const output = new TextDecoder().decode(proc.stdout);

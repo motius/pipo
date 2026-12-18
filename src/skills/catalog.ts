@@ -18,7 +18,7 @@ export function skillDomain(s: Pick<Skill, 'app'>): string {
   return app === '' ? 'General' : app;
 }
 
-/** Display group: how the skill came to be â€” the vault's provenance field. */
+/** Display group: how the skill came to be — the vault's provenance field. */
 export function skillGroup(s: Pick<Skill, 'provenance'>): string {
   switch (s.provenance) {
     case 'recorded': return 'Recorded';
@@ -32,16 +32,16 @@ export function skillPath(s: Pick<Skill, 'app' | 'provenance'>): string {
   return `${skillDomain(s)}/${skillGroup(s)}`;
 }
 
-/** 0â€“100 success rate, or null when the skill has never run (no fake 0%). */
+/** 0–100 success rate, or null when the skill has never run (no fake 0%). */
 export function successRate(s: Pick<Skill, 'runCount' | 'successCount'>): number | null {
   if (s.runCount <= 0) return null;
   return Math.round((100 * s.successCount) / s.runCount);
 }
 
-/* â”€â”€ New-skill intake â”€â”€
-   The two-phase flow: describe â†’ propose a placement
-   from the REAL taxonomy (token overlap, deterministic tie-breaks) â†’ create
-   a draft. In pipo the draft is a vault row: enabled=false, steps=[] â€” listed
+/* ── New-skill intake ──
+   The two-phase flow: describe → propose a placement
+   from the REAL taxonomy (token overlap, deterministic tie-breaks) → create
+   a draft. In pipo the draft is a vault row: enabled=false, steps=[] — listed
    everywhere, runnable nowhere, until it is edited or re-recorded. */
 
 /** Directory-safe kebab-case: lowercase, ascii, hyphen-joined, no path chars. */
@@ -92,7 +92,7 @@ export type PlacementGuess = { domain: string; group: string };
  * Where a new skill's description best fits the REAL taxonomy: token overlap
  * between the description and each existing Domain/Group bucket's corpus
  * (its own name plus every skill's name, description, app, and match
- * keywords in it). Deterministic â€” ties break alphabetically. Pure, so no
+ * keywords in it). Deterministic — ties break alphabetically. Pure, so no
  * vault read here; the caller passes `listSkills(false)`'s output. Returns
  * up to 3 candidates, best first ([0] is "proposed", the rest alternates).
  */
@@ -127,7 +127,7 @@ export function proposePlacement(description: string, catalog: Skill[]): Placeme
 }
 
 /**
- * Render a stored skill as SKILL.md-style markdown for the reader drawer â€”
+ * Render a stored skill as SKILL.md-style markdown for the reader drawer —
  * the same "frontmatter + prose" skill shape, generated from the
  * vault row so the two never drift. Frontmatter carries name/description/
  * app; the body documents params, steps, and matching. Honest: integrity and
@@ -163,12 +163,12 @@ export function renderSkillMarkdown(s: Skill): string {
 
   lines.push('## Steps', '');
   if (s.steps.length === 0) {
-    lines.push('_No steps yet â€” this is a draft. Flesh it out or re-record it by demonstration._', '');
+    lines.push('_No steps yet — this is a draft. Flesh it out or re-record it by demonstration._', '');
   } else {
     s.steps.forEach((step, i) => {
       const target = step.ref?.name ? ` "${step.ref.name}"` : '';
-      const value = step.value ? ` â†’ \`${step.value}\`` : '';
-      const note = step.note ? ` â€” ${step.note}` : '';
+      const value = step.value ? ` → \`${step.value}\`` : '';
+      const note = step.note ? ` — ${step.note}` : '';
       lines.push(`${i + 1}. \`${step.action}\`${target}${value}${note}`);
     });
     lines.push('');

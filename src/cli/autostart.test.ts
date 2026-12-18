@@ -314,7 +314,12 @@ describe('service definitions propagate pipo_HOME', () => {
     writeFileSync(path, unit, 'utf-8');
     const r = Bun.spawnSync([SYSTEMD_ANALYZE!, 'verify', path], { stdout: 'pipe', stderr: 'pipe' });
     const out = `${r.stdout.toString()}${r.stderr.toString()}`.trim();
-    expect({ code: r.exitCode, out }).toEqual({ code: 0, out: '' });
+    expect(r.exitCode).toBe(0);
+    // systemd-analyze can also report warnings for unrelated host units (for
+    // example, a deprecated directive in /etc/systemd/system/envd.service).
+    // Keep this check scoped to the generated file rather than requiring a
+    // completely silent machine-wide scan.
+    expect(out).not.toMatch(/pipo-unit-|pipo-verify\.service/);
   });
 
   test.skipIf(!PLIST_LINT)('the generated plist parses with a hostile data root', () => {

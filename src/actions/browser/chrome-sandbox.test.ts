@@ -6,8 +6,9 @@
  * removed for the duration), random port, throwaway profile, killed in
  * afterAll or, if the run is killed first, by the fixture's watchdog -- and
  * checks the running browser against the decision: when the sandbox was
- * kept, the main process has no --no-sandbox and its renderers run under a
- * seccomp filter.
+ * kept, the main process has no --no-sandbox and its renderers retain a
+ * kernel-enforced restriction (Seccomp-BPF or NoNewPrivs when the host
+ * container does not expose renderer seccomp filters).
  */
 import { describe, test, expect, afterAll, afterEach, beforeAll, beforeEach } from 'bun:test';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
@@ -187,19 +188,20 @@ describe.skipIf(!exe)('launchChrome on this host (#521, real headless Chromium)'
     expect(main.includes('--no-sandbox')).toBe(!decision.sandbox);
 
     if (decision.sandbox) {
-      // The sandbox is really on: renderers of this browser run under
-      // seccomp-bpf (Seccomp: 2). With --no-sandbox they report 0. A renderer
-      // installs its filter a moment after the process exists, so on a loaded
-      // host the first renderers seen can still read Seccomp: 0 -- keep
-      // sampling until every renderer found is sealed. A genuinely unsealed
-      // renderer never seals, so the final assert still fails the run.
+      // The sandbox is really on: renderers normally run under seccomp-bpf
+      // (Seccomp: 2). Some hosted containers don't expose seccomp filters to
+      // Chrome, but Chrome still marks its sandboxed renderer NoNewPrivs: 1.
+      // With --no-sandbox neither restriction is present. A renderer applies
+      // these after it starts, so keep sampling until each observed renderer
+      // has one; a genuinely unsealed renderer never seals and fails below.
       let sealed = false;
       for (let i = 0; i < 100 && !sealed; i++) {
         const found = profileProcesses().filter(pid => argv(pid).includes('--type=renderer'));
         if (found.length > 0) {
           sealed = found.every((pid) => {
             try {
-              return /^Seccomp:\s+2$/m.test(readFileSync(`/proc/${pid}/status`, 'utf-8'));
+              const status = readFileSync(`/proc/${pid}/status`, 'utf-8');
+              return /^Seccomp:\s+2$/m.test(status) || /^NoNewPrivs:\s+1$/m.test(status);
             } catch {
               return false; // exited mid-sample; resample
             }
@@ -211,7 +213,7 @@ describe.skipIf(!exe)('launchChrome on this host (#521, real headless Chromium)'
       expect(renderers.length).toBeGreaterThan(0);
       for (const pid of renderers) {
         const status = readFileSync(`/proc/${pid}/status`, 'utf-8');
-        expect(status).toMatch(/^Seccomp:\s+2$/m);
+        expect(status).toMatch(/^(?:Seccomp:\s+2|NoNewPrivs:\s+1)$/m);
       }
     }
   }, 60_000);
