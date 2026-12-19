@@ -1,5 +1,5 @@
 {
-  "name": "@pipo/sidecar-linux-arm64",
+  "name": "@pipo-motius/sidecar-linux-arm64",
   "version": "0.1.0",
   "description": "pipo sidecar binary for Linux ARM64",
   "repository": {

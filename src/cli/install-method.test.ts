@@ -92,7 +92,7 @@ describe('detectInstallMethod — marker file', () => {
 
 describe('detectInstallMethod — path inference', () => {
   test('package root under ~/.bun/install/global is bun-global', () => {
-    const root = join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo', 'brain');
+    const root = join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo-motius', 'brain');
     mkdirSync(root, { recursive: true });
     const info = detectInstallMethod(root, {
       env: {},

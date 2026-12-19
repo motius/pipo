@@ -16,7 +16,7 @@ beforeEach(() => {
   process.env.pipo_HOME = workDir;
   // Provide a package.json so getInstalledVersion doesn't return '0.0.0'.
   writeFileSync(join(workDir, 'package.json'), JSON.stringify({
-    name: '@pipo/brain',
+    name: '@pipo-motius/brain',
     version: '1.0.0',
   }));
 });
@@ -95,7 +95,7 @@ describe('runUpdate — refusal paths', () => {
 });
 
 describe('runUpdate — bun-global', () => {
-  test('dispatches `bun update -g @pipo/brain`', async () => {
+  test('dispatches `bun update -g @pipo-motius/brain`', async () => {
     const { spawn, calls } = recordingSpawner([{ exitCode: 0, stdout: 'installed' }]);
     const result = await runUpdate({
       packageRoot: workDir,
@@ -107,7 +107,7 @@ describe('runUpdate — bun-global', () => {
     expect(result.outcome).toBe('updated');
     expect(result.exitCode).toBe(0);
     expect(calls).toHaveLength(1);
-    expect(calls[0]!.cmd).toEqual(['bun', 'update', '-g', '@pipo/brain']);
+    expect(calls[0]!.cmd).toEqual(['bun', 'update', '-g', '@pipo-motius/brain']);
   });
 
   test('reports failure when bun exits non-zero', async () => {

@@ -199,7 +199,7 @@ for (const wrapperPath of payload.cliWrapperPaths) {
 
 if (payload.runBunUninstall) {
   try {
-    const r = spawnSync(payload.bunPath, ['uninstall', '-g', '@pipo/brain'], {
+    const r = spawnSync(payload.bunPath, ['uninstall', '-g', '@pipo-motius/brain'], {
       stdio: 'pipe',
       env: { ...process.env },
     });
@@ -311,7 +311,7 @@ function printPlan(plan: CleanupPlan): void {
     console.log(c.dim(`  • Remove CLI wrapper: ${wrapperPath}`));
   }
   if (plan.runBunUninstall) {
-    console.log(c.dim(`  • Run: bun uninstall -g @pipo/brain`));
+    console.log(c.dim(`  • Run: bun uninstall -g @pipo-motius/brain`));
   }
   if (plan.method === 'dev') {
     console.log(c.dim(`  • Developer checkout at ${plan.packageRoot} will be LEFT IN PLACE.`));

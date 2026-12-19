@@ -9,14 +9,14 @@ package main
 import "fmt"
 
 func installDirDefault() (string, error) {
-	return "", fmt.Errorf("the installer supports Windows and macOS; install with: bun install -g @pipo/sidecar")
+	return "", fmt.Errorf("the installer supports Windows and macOS; install with: bun install -g @pipo-motius/sidecar")
 }
 
 func detectInstalled() (installedSidecar, error) {
 	var inst installedSidecar
 	inst.PackageManager = sidecarPackageManager()
 	if inst.PackageManager == "" {
-		return inst, fmt.Errorf("the installer supports Windows and macOS; install with: bun install -g @pipo/sidecar")
+		return inst, fmt.Errorf("the installer supports Windows and macOS; install with: bun install -g @pipo-motius/sidecar")
 	}
 	return inst, nil
 }

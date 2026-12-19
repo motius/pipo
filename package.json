@@ -1,5 +1,5 @@
 {
-  "name": "@pipo/brain",
+  "name": "@pipo-motius/brain",
   "version": "4.2.8",
   "description": "Pipo — Your Company Workflow Brain. An always-on autonomous AI daemon.",
   "module": "src/daemon/index.ts",

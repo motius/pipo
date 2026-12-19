@@ -1,5 +1,5 @@
 {
-  "name": "@pipo/sidecar-darwin-x64",
+  "name": "@pipo-motius/sidecar-darwin-x64",
   "version": "0.1.0",
   "description": "pipo sidecar binary for macOS x64",
   "repository": {

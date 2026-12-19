@@ -35,7 +35,7 @@ describe('createCleanupPlan — method-specific paths', () => {
   });
 
   test('bun-global install schedules dataDir only; package handled by bun', () => {
-    const packageRoot = join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo', 'brain');
+    const packageRoot = join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo-motius', 'brain');
     const plan = createCleanupPlan(packageRoot, {
       env: {},
       homeDir: fakeHome,
@@ -72,7 +72,7 @@ describe('createCleanupPlan — method-specific paths', () => {
 describe('createCleanupPlan — env overrides', () => {
   test('honors pipo_HOME for data dir', () => {
     const customDataDir = join(workDir, 'custom-pipo');
-    const plan = createCleanupPlan(join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo', 'brain'), {
+    const plan = createCleanupPlan(join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo-motius', 'brain'), {
       env: { pipo_HOME: customDataDir },
       homeDir: fakeHome,
       detect: fakeDetect('bun-global'),
@@ -116,7 +116,7 @@ describe('createCleanupPlan — Windows path handling', () => {
     // Simulate a package root at different casing than the parent — on
     // Windows this is a real concern. On other platforms this is just a
     // regression guard against future platform-specific branches.
-    const packageRoot = join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo', 'brain');
+    const packageRoot = join(fakeHome, '.bun', 'install', 'global', 'node_modules', '@pipo-motius', 'brain');
     const plan = createCleanupPlan(packageRoot, {
       env: {},
       homeDir: fakeHome,

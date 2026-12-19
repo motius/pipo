@@ -8,7 +8,7 @@
  *   - GitHub Releases of motius/pipo: every asset's download_count, grouped
  *     by operating system (Windows / macOS / Linux), and per release tag so
  *     the chart shows WHEN people download, not just how many.
- *   - npm downloads for every @pipo/* package (weekly + monthly). Packages
+ *   - npm downloads for every @pipo-motius/* package (weekly + monthly). Packages
  *     that are not published yet (or whose Trusted Publisher is pending) are
  *     reported as "not published" instead of exploding the run.
  *   - GitHub repository traffic (views + clones, 14-day window) when a token
@@ -30,13 +30,13 @@
 
 const REPO = process.env.PIPO_REPO ?? 'motius/pipo';
 const NPM_PACKAGES = [
-  '@pipo/brain',
-  '@pipo/sidecar',
-  '@pipo/sidecar-darwin-arm64',
-  '@pipo/sidecar-darwin-x64',
-  '@pipo/sidecar-linux-x64',
-  '@pipo/sidecar-linux-arm64',
-  '@pipo/sidecar-win32-x64',
+  '@pipo-motius/brain',
+  '@pipo-motius/sidecar',
+  '@pipo-motius/sidecar-darwin-arm64',
+  '@pipo-motius/sidecar-darwin-x64',
+  '@pipo-motius/sidecar-linux-x64',
+  '@pipo-motius/sidecar-linux-arm64',
+  '@pipo-motius/sidecar-win32-x64',
 ];
 const GH_API = 'https://api.github.com';
 const NPM_API = 'https://api.npmjs.org/downloads';

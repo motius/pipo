@@ -6,11 +6,11 @@ const path = require("path");
 const os = require("os");
 
 const PLATFORMS = {
-  "darwin-arm64": "@pipo/sidecar-darwin-arm64",
-  "darwin-x64": "@pipo/sidecar-darwin-x64",
-  "linux-x64": "@pipo/sidecar-linux-x64",
-  "linux-arm64": "@pipo/sidecar-linux-arm64",
-  "win32-x64": "@pipo/sidecar-win32-x64",
+  "darwin-arm64": "@pipo-motius/sidecar-darwin-arm64",
+  "darwin-x64": "@pipo-motius/sidecar-darwin-x64",
+  "linux-x64": "@pipo-motius/sidecar-linux-x64",
+  "linux-arm64": "@pipo-motius/sidecar-linux-arm64",
+  "win32-x64": "@pipo-motius/sidecar-win32-x64",
 };
 
 const key = `${os.platform()}-${os.arch()}`;
@@ -35,7 +35,7 @@ try {
   }
 } catch {
   console.error(
-    `Platform package ${pkg} is not installed. Try reinstalling @pipo/sidecar.`
+    `Platform package ${pkg} is not installed. Try reinstalling @pipo-motius/sidecar.`
   );
   process.exit(1);
 }

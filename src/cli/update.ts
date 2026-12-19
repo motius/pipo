@@ -3,7 +3,7 @@
  *
  * Dispatches based on how pipo was installed:
  *   docker      refuse, point user at host-side `docker pull`
- *   bun-global  `bun update -g @pipo/brain`
+ *   bun-global  `bun update -g @pipo-motius/brain`
  *   script      checkout the latest release tag + bun install
  *   dev         refuse, tell user to `git pull` themselves
  *   unknown     refuse with guidance
@@ -179,7 +179,7 @@ function updateUnknown(info: InstallMethodInfo): UpdateResult {
   console.log('  or redirect you to `docker pull`. Run `pipo doctor` to see what was detected.');
   console.log('');
   console.log('  Update manually with one of:');
-  console.log(c.dim('    bun update -g @pipo/brain              # if installed via bun'));
+  console.log(c.dim('    bun update -g @pipo-motius/brain              # if installed via bun'));
   console.log(c.dim('    curl -fsSL .../install.sh | bash             # if installed via the script'));
   console.log(c.dim('    docker pull <image>                          # if installed via docker'));
   console.log('');
@@ -196,9 +196,9 @@ function updateBunGlobal(
   currentVersion: string,
   spawn: Spawner,
 ): UpdateResult {
-  console.log(c.dim('Running `bun update -g @pipo/brain`...\n'));
+  console.log(c.dim('Running `bun update -g @pipo-motius/brain`...\n'));
 
-  const result = spawn(['bun', 'update', '-g', '@pipo/brain']);
+  const result = spawn(['bun', 'update', '-g', '@pipo-motius/brain']);
 
   if (result.exitCode !== 0) {
     console.log(c.red('✗ Update failed:'));

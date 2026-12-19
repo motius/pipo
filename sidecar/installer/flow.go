@@ -68,7 +68,7 @@ func performInstall(registryURL string, silent bool, progress progressFn) instal
 	// ── Bundled payload fast lane ──────────────────────────────
 	// When the installer embeds a signed sidecar tarball (Windows release
 	// builds), skip the npm registry entirely. This sidesteps the npm
-	// `@pipo` scope Trusted Publishing requirement that would otherwise
+	// `@pipo-motius` scope Trusted Publishing requirement that would otherwise
 	// 404 and dead-end the install.
 	if bundled, ok := bundledPayload(); ok {
 		return performBundledInstall(bundled, silent, progress, fail)
@@ -181,7 +181,7 @@ func runInstall(registryURL string, silent, noLaunch, autostartOn bool) int {
 		return out.Code
 	case out.NpmManaged:
 		pm := out.Inst.PackageManager
-		logf("this machine's sidecar is managed by %s; update it with: %s update -g @pipo/sidecar", pm, pm)
+		logf("this machine's sidecar is managed by %s; update it with: %s update -g @pipo-motius/sidecar", pm, pm)
 		return exitOK
 	case out.UpToDate:
 		logf("installed sidecar %s is already current", out.Inst.Version)
@@ -219,7 +219,7 @@ func shouldApplyAutostart(out installOutcome) bool {
 func performBundledInstall(b *bundledInfo, silent bool, progress progressFn, fail func(int, error) installOutcome) installOutcome {
 	progress("resolve", "Preparing the bundled sidecar…")
 	rel := &pkgRelease{
-		Name:    "@pipo/sidecar (bundled)",
+		Name:    "@pipo-motius/sidecar (bundled)",
 		Version: b.Version,
 		SHA512:  b.SHA512,
 	}

@@ -145,7 +145,7 @@ export function detectInstallMethod(
 export function describeInstallMethod(info: InstallMethodInfo): string {
   const labels: Record<InstallMethod, string> = {
     docker: 'Docker container',
-    'bun-global': 'Bun global install (@pipo/brain)',
+    'bun-global': 'Bun global install (@pipo-motius/brain)',
     script: 'install.sh (git clone under ~/.pipo/daemon)',
     dev: 'Developer checkout',
     unknown: 'Unknown',
@@ -174,8 +174,8 @@ export function getMethodCommands(method: InstallMethod): MethodCommands {
       };
     case 'bun-global':
       return {
-        update: 'pipo update   # runs `bun update -g @pipo/brain`',
-        uninstall: 'pipo uninstall   # runs `bun uninstall -g @pipo/brain` and cleans up',
+        update: 'pipo update   # runs `bun update -g @pipo-motius/brain`',
+        uninstall: 'pipo uninstall   # runs `bun uninstall -g @pipo-motius/brain` and cleans up',
       };
     case 'script':
       return {

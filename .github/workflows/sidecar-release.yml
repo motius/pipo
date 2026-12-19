@@ -108,9 +108,9 @@ jobs:
             echo "::notice::Dry run — building/validating sidecar v${VERSION} without publishing."
             exit 0
           fi
-          if npm view "@pipo/sidecar@${VERSION}" version >/dev/null 2>&1; then
+          if npm view "@pipo-motius/sidecar@${VERSION}" version >/dev/null 2>&1; then
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::@pipo/sidecar@${VERSION} is already published — skipping sidecar release (no-op)."
+            echo "::notice::@pipo-motius/sidecar@${VERSION} is already published — skipping sidecar release (no-op)."
           else
             echo "should_release=true" >> "$GITHUB_OUTPUT"
             echo "Sidecar v${VERSION} is not yet on npm — releasing."
@@ -735,7 +735,7 @@ jobs:
 
           # Update optionalDependencies versions
           for platform in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64; do
-            sed -i "s|\"@pipo/sidecar-${platform}\": \".*\"|\"@pipo/sidecar-${platform}\": \"${VERSION}\"|" package.json
+            sed -i "s|\"@pipo-motius/sidecar-${platform}\": \".*\"|\"@pipo-motius/sidecar-${platform}\": \"${VERSION}\"|" package.json
           done
 
       - name: Publish platform packages
@@ -747,7 +747,7 @@ jobs:
           if [[ "$VERSION" == *-* ]]; then flags+=(--tag next); fi
 
           for platform in darwin-arm64 darwin-x64 linux-x64 linux-arm64 win32-x64; do
-            pkg="@pipo/sidecar-${platform}"
+            pkg="@pipo-motius/sidecar-${platform}"
             echo "Publishing ${pkg}@${VERSION}... ${flags[*]}"
             cd "sidecar/npm/${platform}"
             if ! npm publish --access public "${flags[@]}"; then
@@ -767,7 +767,7 @@ jobs:
           flags=()
           if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); fi
           if [[ "$VERSION" == *-* ]]; then flags+=(--tag next); fi
-          pkg="@pipo/sidecar"
+          pkg="@pipo-motius/sidecar"
 
           cd sidecar/npm/pipo-sidecar
           if ! npm publish --access public "${flags[@]}"; then

@@ -1188,7 +1188,7 @@ Progress comes back as `sidecar_event`s with `event_type: "update_progress"`, wh
   "type": "sidecar_event",
   "event_type": "update_progress",
   "timestamp": 1790000000000,
-  "payload": { "phase": "failed", "version": "0.10.0", "error": "...", "manual_command": "npm install -g @pipo/sidecar@0.10.0" }
+  "payload": { "phase": "failed", "version": "0.10.0", "error": "...", "manual_command": "npm install -g @pipo-motius/sidecar@0.10.0" }
 }
 ```
 

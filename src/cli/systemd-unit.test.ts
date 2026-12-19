@@ -784,7 +784,7 @@ describe('runUpdate under a systemd user unit', () => {
       expect(result.outcome).toBe('updated');
       expect(result.exitCode).toBe(0);
       expect(stops).toEqual([]);
-      expect(spawned).toEqual([['bun', 'update', '-g', '@pipo/brain']]);
+      expect(spawned).toEqual([['bun', 'update', '-g', '@pipo-motius/brain']]);
       // show (is 4242 the unit's main process?), reset-failed (before the stop,
       // so every start after it is within the unit's start limit), stop,
       // [install], reset-failed again, start, show...
@@ -815,7 +815,7 @@ describe('runUpdate under a systemd user unit', () => {
         stopDaemon: stopRecorder().stopDaemon, systemdWait: FAST,
       }));
       expect(result.outcome).toBe('updated');
-      expect(rec.spawned).toEqual([['bun', 'update', '-g', '@pipo/brain']]);
+      expect(rec.spawned).toEqual([['bun', 'update', '-g', '@pipo-motius/brain']]);
       expect(rec.systemdCallsBefore).toEqual([3]);
       expect(verbs().slice(0, 5)).toEqual(['show', 'reset-failed', 'stop', 'reset-failed', 'start']);
     }, LOCK_HOLDER_TIMEOUT);

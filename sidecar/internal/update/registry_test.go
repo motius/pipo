@@ -19,7 +19,7 @@ func fakeRegistry(t *testing.T, version string, tgz []byte, tamperIntegrity bool
 	if err != nil {
 		t.Skipf("platform unsupported: %v", err)
 	}
-	pkgPath := "/@pipo/sidecar-" + platform
+	pkgPath := "/@pipo-motius/sidecar-" + platform
 
 	sum := sha512.Sum512(tgz)
 	integrity := "sha512-" + base64.StdEncoding.EncodeToString(sum[:])

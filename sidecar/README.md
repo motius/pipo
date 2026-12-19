@@ -136,7 +136,7 @@ this is a map of **subsystems by filename prefix**, not a file list.
 |---|---|
 | `internal/` | packages shared with the installer: `brand` (CSS + the custom title bar), `webviewui` (window host), `winchrome` (Windows custom window chrome), `autostart` (login items), `webview2` (runtime bootstrap) |
 | `installer/` | the standalone desktop installer — see its own package docs |
-| `npm/` | per-platform npm packages plus the `@pipo/sidecar` wrapper |
+| `npm/` | per-platform npm packages plus the `@pipo-motius/sidecar` wrapper |
 | `packaging/` | macOS `.app` bundle assets; Windows manifest/icon resources |
 | `helpers/` | `ocr-helper.swift`, built as a universal binary on macOS |
 | `scripts/` | release-time shell tooling and its tests |
@@ -295,8 +295,8 @@ can return a clear error instead of timing out.
 
 ## Distribution
 
-Published as platform npm packages (`@pipo/sidecar-*`) behind the
-`@pipo/sidecar` wrapper, and installed for non-developers by the desktop
+Published as platform npm packages (`@pipo-motius/sidecar-*`) behind the
+`@pipo-motius/sidecar` wrapper, and installed for non-developers by the desktop
 installer in `installer/`.
 
 On macOS the sidecar ships as **`pipo.app`**, not a bare binary:

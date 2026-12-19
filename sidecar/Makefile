@@ -232,5 +232,5 @@ set-version:
 	@for f in npm/*/package.json; do \
 		sed -i 's/"version": ".*"/"version": "$(V)"/' $$f; \
 	done
-	@sed -i 's/"@pipo\/sidecar-\(.*\)": ".*"/"@pipo\/sidecar-\1": "$(V)"/g' npm/pipo-sidecar/package.json
+	@sed -i 's/"@pipo-motius\/sidecar-\(.*\)": ".*"/"@pipo-motius\/sidecar-\1": "$(V)"/g' npm/pipo-sidecar/package.json
 	@echo "Version set to $(V)"

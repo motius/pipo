@@ -71,7 +71,7 @@ func detectInstalled() (installedSidecar, error) {
 			return inst, nil
 		}
 	}
-	// No bundle install — a global bun/npm @pipo/sidecar owns this
+	// No bundle install — a global bun/npm @pipo-motius/sidecar owns this
 	// machine instead? (Positive identification only: a bare `pipo` on PATH
 	// could be the brain CLI.)
 	inst.PackageManager = sidecarPackageManager()

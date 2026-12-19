@@ -113,9 +113,9 @@ describe('register handshake: self-update', () => {
     manager.handleSidecarConnect(s.ws, id);
     register(s.ws, { version: '0.9.7', features: ['update_apply'] });
 
-    manager.recordUpdateProgress(id, { phase: 'failed', version: '0.10.0', error: 'EACCES', manual_command: 'bun add -g @pipo/sidecar@0.10.0' });
+    manager.recordUpdateProgress(id, { phase: 'failed', version: '0.10.0', error: 'EACCES', manual_command: 'bun add -g @pipo-motius/sidecar@0.10.0' });
     expect(manager.getSidecar(id)!.update_state).toMatchObject({
-      phase: 'failed', version: '0.10.0', error: 'EACCES', manual_command: 'bun add -g @pipo/sidecar@0.10.0',
+      phase: 'failed', version: '0.10.0', error: 'EACCES', manual_command: 'bun add -g @pipo-motius/sidecar@0.10.0',
     });
 
     // Garbage is ignored rather than overwriting what the dashboard shows.

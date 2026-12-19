@@ -158,7 +158,7 @@ func TestWizardPanelSaysWhatIsOnTheMachine(t *testing.T) {
 				s.Phase, s.Detected, s.FirstInstall, s.NpmManaged, s.PackageManager = "plan", true, true, true, "bun"
 			}),
 			status:    "Managed by bun",
-			subtitle:  "This machine's sidecar is managed by bun. Update it with bun update -g @pipo/sidecar, or remove it with bun remove -g @pipo/sidecar to use this installer instead.",
+			subtitle:  "This machine's sidecar is managed by bun. Update it with bun update -g @pipo-motius/sidecar, or remove it with bun remove -g @pipo-motius/sidecar to use this installer instead.",
 			button:    "Close",
 			closeOnly: true,
 		},

@@ -11,7 +11,7 @@ import (
 // removed must not keep refusing the native install.
 func TestHasSidecarPackage(t *testing.T) {
 	root := t.TempDir()
-	pkg := filepath.Join(root, "@pipo", "sidecar")
+	pkg := filepath.Join(root, "@pipo-motius", "sidecar")
 
 	if hasSidecarPackage(root) {
 		t.Error("found the package in an empty node_modules")
@@ -22,7 +22,7 @@ func TestHasSidecarPackage(t *testing.T) {
 	if hasSidecarPackage(root) {
 		t.Error("an empty leftover directory was taken for an installed package")
 	}
-	if err := os.WriteFile(filepath.Join(pkg, "package.json"), []byte(`{"name":"@pipo/sidecar"}`), 0644); err != nil {
+	if err := os.WriteFile(filepath.Join(pkg, "package.json"), []byte(`{"name":"@pipo-motius/sidecar"}`), 0644); err != nil {
 		t.Fatal(err)
 	}
 	if !hasSidecarPackage(root) {
