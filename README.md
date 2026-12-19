@@ -19,6 +19,10 @@ Pipo is more than a chatbot with tools. It is a persistent daemon that can under
 
 > **Project guide:** installation, operations, security, scaling, verification, and release guidance are available in [`docs/PIPO_OPERATIONS_GUIDE.md`](docs/PIPO_OPERATIONS_GUIDE.md).
 
+### Companion tooling
+
+Start with [`pipo-workflow-kit`](https://github.com/motius/pipo-workflow-kit) for approval-first workflow recipes and a dependency-free validator. It is designed to make safe examples easy to review, adapt, and run through Pipo’s authority controls.
+
 <!-- Add the final product screenshot or demo GIF here when the motius media asset is approved. -->
 
 ---
