@@ -97,8 +97,8 @@ jobs:
   # ─── Windows sidecar: mingw cross-build (no OIDC) ───────────────
   # Builds the sidecar binary for win32-x64 so it can be bundled inside the
   # installer via go:embed. This makes the installer self-contained — it no
-  # longer needs the npm `@pipo/sidecar-win32-x64` package to exist, which
-  # sidesteps the npm `@pipo` scope Trusted Publishing gap that would
+  # longer needs the npm `@pipo-motius/sidecar-win32-x64` package to exist, which
+  # sidesteps the npm `@pipo-motius` scope Trusted Publishing gap that would
   # otherwise 404 and dead-end the install.
   #
   # Split from signing (#779, #682): mingw and the Go module graph run here,
@@ -237,7 +237,7 @@ jobs:
 
       # Pack the signed sidecar into the npm-style .tgz that update.Extract
       # unpacks: package/bin/pipo.exe. This is the same format the npm
-      # registry would serve for @pipo/sidecar-win32-x64.
+      # registry would serve for @pipo-motius/sidecar-win32-x64.
       - name: Pack sidecar tarball
         id: pack
         working-directory: sidecar
@@ -250,7 +250,7 @@ jobs:
           # but include it for completeness (a future npm publish path would
           # use the real one from sidecar/npm/win32-x64/package.json).
           cat > /tmp/pkg/package/package.json <<EOF
-          {"name":"@pipo/sidecar-win32-x64","version":"$(cat VERSION)","description":"pipo sidecar binary for Windows x64 (bundled)","os":["win32"],"cpu":["x64"],"files":["bin"]}
+          {"name":"@pipo-motius/sidecar-win32-x64","version":"$(cat VERSION)","description":"pipo sidecar binary for Windows x64 (bundled)","os":["win32"],"cpu":["x64"],"files":["bin"]}
           EOF
           tar -C /tmp/pkg -czf payload-win32-x64.tgz package
           # Base64 sha512 — the format update.Download expects (dist.integrity

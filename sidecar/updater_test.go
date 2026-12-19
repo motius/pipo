@@ -335,7 +335,7 @@ func TestUpdaterPackageManagerApply(t *testing.T) {
 	f.waitSettled(t)
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if len(f.pmArgs) != 1 || strings.Join(f.pmArgs[0], " ") != "bun add -g @pipo/sidecar@0.10.0" {
+	if len(f.pmArgs) != 1 || strings.Join(f.pmArgs[0], " ") != "bun add -g @pipo-motius/sidecar@0.10.0" {
 		t.Errorf("package manager ran %v", f.pmArgs)
 	}
 	if len(f.handedOff) != 1 || f.handedOff[0] != f.exe {
@@ -359,7 +359,7 @@ func TestUpdaterPackageManagerFailureGivesCommand(t *testing.T) {
 	if s.Phase != updatePhaseFailed || !strings.Contains(s.Error, "EACCES") {
 		t.Fatalf("state = %+v, want failed with the npm error", s)
 	}
-	if s.ManualCommand != "npm install -g @pipo/sidecar@0.10.0" {
+	if s.ManualCommand != "npm install -g @pipo-motius/sidecar@0.10.0" {
 		t.Errorf("manual command = %q", s.ManualCommand)
 	}
 	f.mu.Lock()

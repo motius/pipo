@@ -358,7 +358,7 @@ func runWizard(registryURL string, noLaunch, autostartDefault bool) int {
 			// ever sees the Install button.
 			if b, ok := bundledPayload(); ok {
 				return &pkgRelease{
-					Name:    "@pipo/sidecar (bundled)",
+					Name:    "@pipo-motius/sidecar (bundled)",
 					Version: b.Version,
 					SHA512:  b.SHA512,
 				}, nil
@@ -560,8 +560,8 @@ const wizardHTML = `<!doctype html>
     // that owns this machine's install.
     var pm = st.package_manager || 'npm';
     var npmLine = 'This machine\'s sidecar is managed by ' + pm + '. Update it with ' +
-      pm + ' update -g @pipo/sidecar, or remove it with ' +
-      pm + ' remove -g @pipo/sidecar to use this installer instead.';
+      pm + ' update -g @pipo-motius/sidecar, or remove it with ' +
+      pm + ' remove -g @pipo-motius/sidecar to use this installer instead.';
     // Autostart applies on first install only; on updates the user's own
     // choice (pipo settings / setup wizard) stands.
     var showAutostart = st.phase === 'plan' && st.platform === 'windows' &&

@@ -18,8 +18,8 @@ func TestDetectModePackageManager(t *testing.T) {
 	t.Cleanup(func() { npmGlobalModules = prev })
 
 	cases := map[string]Mode{
-		home + "/.bun/install/global/node_modules/@pipo/sidecar-linux-x64/bin/pipo": {Kind: ModePackageManager, PackageManager: "bun"},
-		"/usr/lib/node_modules/@pipo/sidecar-linux-x64/bin/pipo":                    {Kind: ModePackageManager, PackageManager: "npm"},
+		home + "/.bun/install/global/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo": {Kind: ModePackageManager, PackageManager: "bun"},
+		"/usr/lib/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo":                    {Kind: ModePackageManager, PackageManager: "npm"},
 	}
 	for exe, want := range cases {
 		if m := DetectMode(exe); m.Kind != want.Kind || m.PackageManager != want.PackageManager {
@@ -39,9 +39,9 @@ func TestDetectModeOtherNodeModulesIsManual(t *testing.T) {
 	t.Cleanup(func() { npmGlobalModules = prev })
 
 	for _, exe := range []string{
-		"/home/u/.local/share/pnpm/global/5/node_modules/@pipo/sidecar-linux-x64/bin/pipo",
-		"/home/u/.npm/_npx/abc123/node_modules/@pipo/sidecar-linux-x64/bin/pipo",
-		"/home/u/project/node_modules/@pipo/sidecar-linux-x64/bin/pipo",
+		"/home/u/.local/share/pnpm/global/5/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo",
+		"/home/u/.npm/_npx/abc123/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo",
+		"/home/u/project/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo",
 	} {
 		if m := DetectMode(exe); m.Kind != ModeManual {
 			t.Errorf("DetectMode(%q) = %+v, want manual", exe, m)
@@ -57,7 +57,7 @@ func TestDetectModeHonorsBunInstall(t *testing.T) {
 	npmGlobalModules = func() string { return "" }
 	t.Cleanup(func() { npmGlobalModules = prev })
 
-	exe := root + "/install/global/node_modules/@pipo/sidecar-linux-x64/bin/pipo"
+	exe := root + "/install/global/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo"
 	if m := DetectMode(exe); m.Kind != ModePackageManager || m.PackageManager != "bun" {
 		t.Errorf("DetectMode(%q) = %+v, want bun", exe, m)
 	}
@@ -106,10 +106,10 @@ func TestDetectModeManual(t *testing.T) {
 }
 
 func TestPackageManagerArgsPinTheVersion(t *testing.T) {
-	if got, err := PackageManagerArgs("bun", "0.10.0"); err != nil || len(got) != 4 || got[0] != "bun" || got[3] != "@pipo/sidecar@0.10.0" {
+	if got, err := PackageManagerArgs("bun", "0.10.0"); err != nil || len(got) != 4 || got[0] != "bun" || got[3] != "@pipo-motius/sidecar@0.10.0" {
 		t.Errorf("bun args = %v, %v", got, err)
 	}
-	if got, err := PackageManagerArgs("npm", "0.10.0"); err != nil || len(got) != 4 || got[0] != "npm" || got[3] != "@pipo/sidecar@0.10.0" {
+	if got, err := PackageManagerArgs("npm", "0.10.0"); err != nil || len(got) != 4 || got[0] != "npm" || got[3] != "@pipo-motius/sidecar@0.10.0" {
 		t.Errorf("npm args = %v, %v", got, err)
 	}
 }
@@ -137,7 +137,7 @@ func TestPackageManagerInvocationFindsToolNextToTree(t *testing.T) {
 	if err := os.WriteFile(bunBin, []byte("#!/bin/sh\n"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(root, "install", "global", "node_modules", "@pipo", "sidecar-linux-x64", "bin", "pipo")
+	exe := filepath.Join(root, "install", "global", "node_modules", "@pipo-motius", "sidecar-linux-x64", "bin", "pipo")
 
 	tool, args, pathEnv, err := PackageManagerInvocation("bun", "0.10.0", "https://registry.npmjs.org", exe)
 	if err != nil {
@@ -146,7 +146,7 @@ func TestPackageManagerInvocationFindsToolNextToTree(t *testing.T) {
 	if tool != bunBin {
 		t.Errorf("tool = %q, want %q", tool, bunBin)
 	}
-	want := []string{bunBin, "add", "-g", "@pipo/sidecar@0.10.0", "--registry", "https://registry.npmjs.org"}
+	want := []string{bunBin, "add", "-g", "@pipo-motius/sidecar@0.10.0", "--registry", "https://registry.npmjs.org"}
 	if strings.Join(args, " ") != strings.Join(want, " ") {
 		t.Errorf("args = %v, want %v", args, want)
 	}
@@ -165,7 +165,7 @@ func TestPackageManagerInvocationNpmPrefix(t *testing.T) {
 	if err := os.WriteFile(npmBin, []byte("#!/bin/sh\n"), 0755); err != nil {
 		t.Fatal(err)
 	}
-	exe := filepath.Join(prefix, "lib", "node_modules", "@pipo", "sidecar-linux-x64", "bin", "pipo")
+	exe := filepath.Join(prefix, "lib", "node_modules", "@pipo-motius", "sidecar-linux-x64", "bin", "pipo")
 	tool, _, _, err := PackageManagerInvocation("npm", "0.10.0", "", exe)
 	if err != nil || tool != npmBin {
 		t.Fatalf("tool = %q, %v; want %q", tool, err, npmBin)
@@ -175,7 +175,7 @@ func TestPackageManagerInvocationNpmPrefix(t *testing.T) {
 func TestPackageManagerInvocationToolMissing(t *testing.T) {
 	t.Setenv("PATH", "/nonexistent")
 	t.Setenv("HOME", t.TempDir())
-	if _, _, _, err := PackageManagerInvocation("bun", "0.10.0", "", "/x/install/global/node_modules/@pipo/sidecar-linux-x64/bin/pipo"); err == nil {
+	if _, _, _, err := PackageManagerInvocation("bun", "0.10.0", "", "/x/install/global/node_modules/@pipo-motius/sidecar-linux-x64/bin/pipo"); err == nil {
 		t.Skip("a bun exists in a common location on this machine")
 	}
 }

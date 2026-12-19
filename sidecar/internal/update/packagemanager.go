@@ -1,6 +1,6 @@
 package update
 
-// bun / npm global installs of @pipo/sidecar. A package manager owns
+// bun / npm global installs of @pipo-motius/sidecar. A package manager owns
 // its tree, so neither the installer nor the self-updater swaps files inside
 // it: the installer defers to it, the sidecar runs it.
 
@@ -14,10 +14,10 @@ import (
 )
 
 // PackageName is the wrapper package a global install is made of.
-const PackageName = "@pipo/sidecar"
+const PackageName = "@pipo-motius/sidecar"
 
 // InstalledPackageManager positively identifies a global bun- or npm-managed
-// @pipo/sidecar and names its owner ("bun" or "npm"; "" when neither has
+// @pipo-motius/sidecar and names its owner ("bun" or "npm"; "" when neither has
 // it). Which one matters: they keep separate global trees, so only the
 // owner's commands reach it.
 func InstalledPackageManager() string {
@@ -35,7 +35,7 @@ func InstalledPackageManager() string {
 // folder left behind by an uninstall would otherwise refuse the native install
 // for good, with nothing on the screen saying why.
 func hasSidecarPackage(nodeModules string) bool {
-	fi, err := os.Stat(filepath.Join(nodeModules, "@pipo", "sidecar", "package.json"))
+	fi, err := os.Stat(filepath.Join(nodeModules, "@pipo-motius", "sidecar", "package.json"))
 	return err == nil && !fi.IsDir()
 }
 

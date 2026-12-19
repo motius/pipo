@@ -8,12 +8,12 @@ name: Auto Release
 # re-trigger itself (which would otherwise loop forever).
 #
 # After tagging, this workflow DISPATCHES release-exec.yml on the new tag.
-# The dispatch is what actually publishes: npm packages (@pipo/brain, the
-# @pipo/sidecar-* family), Docker images, and the signed-installers GitHub
+# The dispatch is what actually publishes: npm packages (@pipo-motius/brain, the
+# @pipo-motius/sidecar-* family), Docker images, and the signed-installers GitHub
 # release all live in release-exec.yml. Without it, the [skip ci] on the
 # bump commit also suppresses release-exec's own v* tag-push trigger, so the
 # tag landed but nothing was ever published (the npm 404 on `bun install -g
-# @pipo/brain`). A dispatch is exempt from [skip ci] and starts the release
+# @pipo-motius/brain`). A dispatch is exempt from [skip ci] and starts the release
 # with the exact ref the workflow demands: validate-tag rejects a real run
 # whose ref is not the tag itself.
 

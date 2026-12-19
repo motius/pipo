@@ -264,7 +264,7 @@ Track activation to first successful workflow, time to first sidecar enrollment,
 Before publishing the rebrand:
 
 - Confirm motius owns or is authorized to use the upstream code and license.
-- Confirm the final package scopes (`@pipo/brain`, `@pipo/sidecar`) and registry ownership.
+- Confirm the final package scopes (`@pipo-motius/brain`, `@pipo-motius/sidecar`) and registry ownership.
 - Confirm the GitHub repository exists and the local remote is correct.
 - Review generated diffs for source-map, fixture, or line-ending noise.
 - Add CI secrets only through repository secret storage.

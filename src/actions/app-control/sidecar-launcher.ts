@@ -153,7 +153,7 @@ export async function launchSidecar(port: number = DEFAULT_PORT, exeOverride?: s
     // There is no build command to name any more: the .NET desktop-bridge
     // project this hunts for was deleted in 28e43ed, and the Go sidecar that
     // replaced it is a different program (binary `pipo`, shipped as the
-    // @pipo/sidecar-* packages) speaking a different protocol. Naming a
+    // @pipo-motius/sidecar-* packages) speaking a different protocol. Naming a
     // script that does not exist is worse than saying where the file belongs.
     throw new Error(
       'Desktop bridge sidecar not found: no desktop-bridge.exe at any known path.\n' +

@@ -230,7 +230,7 @@ describe.skipIf(!ENABLED)('restart and update from inside a real systemd user un
     const root = join(home, 'pkg');
     const marker = join(home, 'installed.json');
     mkdirSync(join(root, 'bin'), { recursive: true });
-    writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@pipo/brain', version: '1.0.0' }), 'utf-8');
+    writeFileSync(join(root, 'package.json'), JSON.stringify({ name: '@pipo-motius/brain', version: '1.0.0' }), 'utf-8');
     const stub = (installStep: string) => `
 import { writeFileSync } from 'node:fs';
 import { runUpdate } from ${JSON.stringify(UPDATE_MODULE)};
@@ -256,7 +256,7 @@ process.exit(result.exitCode);
   async function expectInstalledWhileStopped(marker: string): Promise<void> {
     const installed = await waitFor('the update to install', () => (existsSync(marker) ? readFileSync(marker, 'utf-8') : null), 60_000);
     // Installed by the transient updater while the daemon was stopped.
-    expect(JSON.parse(installed)).toEqual({ cmd: ['bun', 'update', '-g', '@pipo/brain'], lockHolder: null });
+    expect(JSON.parse(installed)).toEqual({ cmd: ['bun', 'update', '-g', '@pipo-motius/brain'], lockHolder: null });
   }
 
   test('pipo update from inside the unit hands off to a transient updater: stop, update, start', async () => {

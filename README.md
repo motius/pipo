@@ -307,7 +307,7 @@ changes once pipo is a unit's main process.
 
 | Install method                                  | `pipo update` dispatches to                                                            |
 | ----------------------------------------------- | -------------------------------------------------------------------------------------- |
-| Bun global (`bun install -g @pipo/brain`)       | `bun update -g @pipo/brain`                                                            |
+| Bun global (`bun install -g @pipo-motius/brain`)       | `bun update -g @pipo-motius/brain`                                                            |
 | `install.sh` (git clone under `~/.pipo/daemon`) | `git pull --ff-only` + `bun install`                                                   |
 | Docker                                          | Refused — run `docker pull <image> && docker rm -f pipo && docker run ...` on the host |
 | Developer checkout                              | Refused — run `git pull` yourself                                                      |
@@ -325,12 +325,12 @@ Run `pipo doctor` to see what was detected and the exact commands for your insta
 
 | Install method     | `pipo uninstall` dispatches to                                                              |
 | ------------------ | ------------------------------------------------------------------------------------------- |
-| Bun global         | `bun uninstall -g @pipo/brain` + side-effect cleanup                                        |
+| Bun global         | `bun uninstall -g @pipo-motius/brain` + side-effect cleanup                                        |
 | `install.sh`       | `rm -rf ~/.pipo/daemon` + CLI wrapper + side-effect cleanup                                 |
 | Docker             | Refused — run `docker rm -f pipo` (and optionally `docker volume rm pipo-data`) on the host |
 | Developer checkout | Side-effect cleanup only — your checkout is left in place                                   |
 
-> **Tip:** If you already ran `bun uninstall -g @pipo/brain` without going through `pipo uninstall`, your daemon may still be running and `~/.pipo` is still on disk. Run `pipo doctor` before uninstalling to see what will be cleaned up, or stop the daemon and remove `~/.pipo` manually.
+> **Tip:** If you already ran `bun uninstall -g @pipo-motius/brain` without going through `pipo uninstall`, your daemon may still be running and `~/.pipo` is still on disk. Run `pipo doctor` before uninstalling to see what will be cleaned up, or stop the daemon and remove `~/.pipo` manually.
 
 ---
 
@@ -347,7 +347,7 @@ This means you can run the daemon on an always-on server and still interact with
 **Via bun:**
 
 ```bash
-bun install -g @pipo/sidecar
+bun install -g @pipo-motius/sidecar
 ```
 
 **Or download the binary** from [GitHub Releases](https://github.com/motius/pipo/releases) for your platform (macOS, Linux, Windows).
@@ -398,7 +398,7 @@ The sidecar updates itself to the version your brain ships with (never to anythi
 - **At startup**, if an update is available, the sidecar shows a prompt: _Update now_, _Later_, or _Skip this version_ (Windows and macOS).
 - **While running**, the tray menu gets an _Update to vX.Y.Z_ item, and the dashboard shows a _sidecar update_ hint in the top bar and an _Update_ button in **Settings -> Sidecar**. On Windows and macOS these open the same prompt on that machine; on Linux the dashboard installs the update directly after asking you.
 - The update is downloaded from npm, checked (sha512, plus the code signature on Windows and macOS) and swapped in place, and the sidecar restarts in a few seconds; the brain keeps working meanwhile. If the new version keeps failing to start, the previous one is restored.
-- A sidecar installed with bun or npm is updated with that package manager. If it cannot be updated automatically, you get the exact command to run instead (`bun add -g @pipo/sidecar@X.Y.Z`, or the installer from [GitHub Releases](https://github.com/motius/pipo/releases/tag/installer-latest)).
+- A sidecar installed with bun or npm is updated with that package manager. If it cannot be updated automatically, you get the exact command to run instead (`bun add -g @pipo-motius/sidecar@X.Y.Z`, or the installer from [GitHub Releases](https://github.com/motius/pipo/releases/tag/installer-latest)).
 
 If a sidecar is too old for the brain (**Update required**), the brain refuses the connection; the sidecar stays running, shows its update prompt (or a desktop notification on Linux) and tries the brain again every 30 minutes. Local development builds report `dev` and are never updated or blocked.
 
@@ -410,7 +410,7 @@ Publishing a release is a tag push. Bump `package.json` (and `sidecar/installer/
 git tag v4.1.0 && git push origin v4.1.0
 ```
 
-The tag triggers [release-exec.yml](.github/workflows/release-exec.yml): it validates the tag, builds and signs everything, then — behind the `release` environment's required reviewers — publishes `@pipo/brain` and `@pipo/sidecar` to npm, the GitHub release, and Docker. From there updates propagate on their own: sidecars self-update to the paired version (see above), brains update with `pipo update`, and Docker hosts pull the new image. Rehearse the whole pipeline without publishing via a dry run (Actions → release-exec → Run workflow, `dry_run` on). The desktop installer cuts separately: bump `sidecar/installer/VERSION` and push an `installer-vX.Y.Z` tag, which refreshes the rolling [`installer-latest`](https://github.com/motius/pipo/releases/tag/installer-latest) assets.
+The tag triggers [release-exec.yml](.github/workflows/release-exec.yml): it validates the tag, builds and signs everything, then — behind the `release` environment's required reviewers — publishes `@pipo-motius/brain` and `@pipo-motius/sidecar` to npm, the GitHub release, and Docker. From there updates propagate on their own: sidecars self-update to the paired version (see above), brains update with `pipo update`, and Docker hosts pull the new image. Rehearse the whole pipeline without publishing via a dry run (Actions → release-exec → Run workflow, `dry_run` on). The desktop installer cuts separately: bump `sidecar/installer/VERSION` and push an `installer-vX.Y.Z` tag, which refreshes the rolling [`installer-latest`](https://github.com/motius/pipo/releases/tag/installer-latest) assets.
 
 ---
 
@@ -543,7 +543,7 @@ bun run db:init         # Initialize or reset the database
 - **LLM**: Anthropic Claude, OpenAI GPT, Google Gemini, Ollama
 - **Desktop sidecar**: Go (JWT auth, WebSocket RPC, platform-specific automation)
 - **Voice**: openwakeword (ONNX), Edge TTS / ElevenLabs
-- **Package**: `@pipo/brain` (published to npm registry, installable via bun)
+- **Package**: `@pipo-motius/brain` (published to npm registry, installable via bun)
 
 ---
 

@@ -105,7 +105,7 @@ export function updateInProgress(state: SidecarUpdateState | undefined): boolean
  * there.
  */
 const TRUSTED_MANUAL_COMMAND =
-  /^(Quit pipo first, then run: )?(bun add|npm install) -g @pipo\/sidecar@(latest|\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$|^Download and run the installer: https:\/\/github\.com\/motius\/pipo\/releases\/tag\/installer-latest$|^Replace \/[^\s;&|`$<>]+ with bin\/pipo from @pipo\/sidecar-linux-(x64|arm64)@\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? \(npm pack @pipo\/sidecar-linux-(x64|arm64)@\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\)$/;
+  /^(Quit pipo first, then run: )?(bun add|npm install) -g @pipo-motius\/sidecar@(latest|\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?)$|^Download and run the installer: https:\/\/github\.com\/motius\/pipo\/releases\/tag\/installer-latest$|^Replace \/[^\s;&|`$<>]+ with bin\/pipo from @pipo-motius\/sidecar-linux-(x64|arm64)@\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)? \(npm pack @pipo-motius\/sidecar-linux-(x64|arm64)@\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?\)$/;
 
 /**
  * How to update a sidecar that cannot do it itself (older sidecars, or an
@@ -118,9 +118,9 @@ export function manualUpdateHint(sc: SidecarUpdateInfo): string {
   const v = sc.latest_version ? `@${sc.latest_version}` : "";
   const os = (sc.os ?? "").toLowerCase();
   if (os === "windows" || os === "darwin") {
-    return `Run the pipo installer on ${sc.hostname ?? sc.name}, or if it was installed with bun: bun add -g @pipo/sidecar${v}`;
+    return `Run the pipo installer on ${sc.hostname ?? sc.name}, or if it was installed with bun: bun add -g @pipo-motius/sidecar${v}`;
   }
-  return `On ${sc.hostname ?? sc.name}: bun add -g @pipo/sidecar${v} (or npm install -g), then restart it`;
+  return `On ${sc.hostname ?? sc.name}: bun add -g @pipo-motius/sidecar${v} (or npm install -g), then restart it`;
 }
 
 /**

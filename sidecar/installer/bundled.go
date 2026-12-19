@@ -3,7 +3,7 @@ package main
 // Bundled sidecar payload support.
 //
 // The installer normally resolves the latest sidecar from the npm registry
-// (`@pipo/sidecar-<platform>`). When the npm `@pipo` scope is not yet set up
+// (`@pipo-motius/sidecar-<platform>`). When the npm `@pipo-motius` scope is not yet set up
 // for Trusted Publishing, that path 404s and the installer dead-ends before
 // it can install anything.
 //
@@ -21,7 +21,7 @@ package main
 // tampered with after the installer was built.
 //
 // Only win32-x64 is bundled today (the only platform the installer ships a
-// Setup.exe for). macOS and Linux still go through npm; when `@pipo` is set
+// Setup.exe for). macOS and Linux still go through npm; when `@pipo-motius` is set
 // up on npm those paths light up automatically, and the bundled Windows path
 // becomes a harmless fast lane that skips a registry round-trip.
 

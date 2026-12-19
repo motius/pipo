@@ -35,10 +35,10 @@ describe("check-package-files parseNpmPack", () => {
   const files = [{ path: "bin/pipo.ts" }, { path: "package.json" }];
   const want = ["bin/pipo.ts", "package.json"];
   // npm 11 shape.
-  const asArray = JSON.stringify([{ name: "@pipo/brain", files }]);
+  const asArray = JSON.stringify([{ name: "@pipo-motius/brain", files }]);
   // npm 12 shape -- keyed by package name. Verified against npm 12.0.2, which
   // is what `npm install -g npm@latest` in release-exec.yml produces today.
-  const asObject = JSON.stringify({ "@pipo/brain": { id: "@pipo/brain@0.13.1", files } });
+  const asObject = JSON.stringify({ "@pipo-motius/brain": { id: "@pipo-motius/brain@0.13.1", files } });
 
   test("reads the file list from BOTH npm envelopes", () => {
     expect(parseNpmPack(asArray)).toEqual(want);

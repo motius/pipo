@@ -50,7 +50,7 @@ func PlatformPackage() (string, error) {
 
 // Release describes one published platform package.
 type Release struct {
-	Name       string // @pipo/sidecar-<platform>
+	Name       string // @pipo-motius/sidecar-<platform>
 	Version    string
 	TarballURL string
 	SHA512     string // base64, from dist.integrity ("sha512-<b64>")
@@ -85,7 +85,7 @@ func ResolveRelease(registryBase, version string) (*Release, error) {
 	if err != nil {
 		return nil, err
 	}
-	name := "@pipo/sidecar-" + platform
+	name := "@pipo-motius/sidecar-" + platform
 
 	req, err := http.NewRequest("GET", strings.TrimRight(registryBase, "/")+"/"+name, nil)
 	if err != nil {
