@@ -1017,10 +1017,10 @@ else
 	printf 'swapped\n' >"$d/sidecar/pipo.exe"
 	verbatim_case "sign-sidecar-windows refuses a binary replaced after the build" 1 "$d/sidecar" "$SIGNV" SHA256="$exe_sum" SIDECAR_BIN=pipo
 
-	tgz=pipo-brain-1.2.3.tgz
+	tgz=pipo-motius-brain-1.2.3.tgz
 	printf 'tarball\n' >"$d/tmp/brain-pack/$tgz"
 	tgz_sum="$(sha256sum "$d/tmp/brain-pack/$tgz" | cut -d' ' -f1)"
-	verbatim_case "publish-brain accepts the tarball pack-brain hashed" 0 "$d" "$BRAINV" TARBALL="$tgz" SHA256="$tgz_sum" RUNNER_TEMP="$d/tmp"
+	verbatim_case "publish-brain accepts the scoped tarball pack-brain hashed" 0 "$d" "$BRAINV" TARBALL="$tgz" SHA256="$tgz_sum" RUNNER_TEMP="$d/tmp"
 	verbatim_case "publish-brain refuses an empty digest" 1 "$d" "$BRAINV" TARBALL="$tgz" SHA256= RUNNER_TEMP="$d/tmp"
 	verbatim_case "publish-brain refuses a tarball name outside the package" 1 "$d" "$BRAINV" TARBALL="../evil.tgz" SHA256="$tgz_sum" RUNNER_TEMP="$d/tmp"
 	printf 'swapped\n' >"$d/tmp/brain-pack/$tgz"
