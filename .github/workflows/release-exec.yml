@@ -592,7 +592,7 @@ jobs:
           SHA256: ${{ needs.pack-brain.outputs.sha256 }}
         run: |
           set -euo pipefail
-          [[ "$TARBALL" =~ ^pipo-brain-[0-9A-Za-z.-]+\.tgz$ ]] || { echo "::error::unexpected tarball name"; exit 1; }
+          [[ "$TARBALL" =~ ^pipo-motius-brain-[0-9A-Za-z.-]+\.tgz$ ]] || { echo "::error::unexpected tarball name"; exit 1; }
           [[ "$SHA256" =~ ^[0-9a-f]{64}$ ]] || { echo "::error::pack-brain reported no digest"; exit 1; }
           echo "${SHA256}  ${RUNNER_TEMP}/brain-pack/${TARBALL}" | sha256sum -c -
 
