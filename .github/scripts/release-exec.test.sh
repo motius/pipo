@@ -80,6 +80,32 @@ if (mode === "validator" || mode === "step") {
   process.stdout.write(step.run);
   process.exit(0);
 }
+if (mode === "preserve-latest") {
+  const out = [];
+  const input = doc["on"]?.workflow_dispatch?.inputs?.preserve_latest;
+  if (!input || input.type !== "boolean" || input.default !== false)
+    out.push("workflow_dispatch.preserve_latest must be a boolean defaulting to false");
+  const publish = (jobs["publish-brain"]?.steps ?? []).find((s) => s.name === "Publish to npm");
+  if (!publish) out.push("publish-brain is missing the Publish to npm step");
+  else {
+    if (publish.env?.PRESERVE_LATEST !== "${{ inputs.preserve_latest == true }}")
+      out.push("Publish to npm must receive PRESERVE_LATEST from the boolean input");
+    if (!/if \[ "\$PRERELEASE" != "true" \] && \[ "\$PRESERVE_LATEST" = "true" \]; then\s*flags\+=\(--tag "pipo-v\$\{VERSION\}"\)/.test(publish.run ?? ""))
+      out.push("a stable backfill must use the version-specific pipo-v<version> npm dist-tag");
+  }
+  const metadata = (jobs["publish-docker"]?.steps ?? []).find((s) => s.name === "Generate Docker metadata");
+  const tags = String(metadata?.with?.tags ?? "").split(/\r?\n/).map((s) => s.trim());
+  if (metadata?.with?.flavor !== "latest=false")
+    out.push("Docker metadata must disable the implicit latest flavor");
+  if (!tags.includes("type=semver,pattern={{version}},value=${{ needs.validate-tag.outputs.tag }}"))
+    out.push("the exact Docker version tag must remain enabled for backfills");
+  if (!tags.includes("type=semver,pattern={{major}}.{{minor}},value=${{ needs.validate-tag.outputs.tag }},enable=${{ inputs.preserve_latest != true }}"))
+    out.push("the Docker major.minor tag must be disabled when preserving later tags");
+  if (!tags.includes("type=raw,value=latest,enable=${{ needs.validate-tag.outputs.prerelease == \x27false\x27 && inputs.preserve_latest != true }}"))
+    out.push("the Docker latest tag must be disabled when preserving later tags");
+  if (out.length) console.log(out.join("\n"));
+  process.exit(0);
+}
 if (mode === "run-expressions") {
   // #684: the same rule as the structure check below, for any workflow:
   // no `run:` (or github-script `script:`) contains a ${{ }} expression.
@@ -1182,6 +1208,56 @@ EOF
 $(cat "${WORK}/argv" 2>/dev/null)"
 	else
 		ok "the npm version step passes a hostile VERSION as one literal argument and runs nothing"
+	fi
+fi
+
+echo
+echo "backfill preserves later npm and Docker tags"
+found="$(YQ_FILE="$WORKFLOW" yq preserve-latest)" || {
+	no "preserve-latest structure check ran" "the bun helper failed"
+	found="helper failed"
+}
+if [ -z "$found" ]; then
+	ok "the backfill input preserves npm latest and Docker floating tags while keeping the exact version tag"
+else
+	no "preserve-latest workflow structure" "$found"
+fi
+PUBLISH_SCRIPT="$(yq step publish-brain 'Publish to npm')" || PUBLISH_SCRIPT=""
+if [ -z "$PUBLISH_SCRIPT" ]; then
+	no "found publish-brain's 'Publish to npm' step for behavior tests"
+else
+	mkdir -p "${WORK}/npm-bin"
+	cat >"${WORK}/npm-bin/npm" <<'EOF'
+#!/usr/bin/env bash
+printf '%s\n' "$@" >"$NPM_ARGV"
+EOF
+	chmod +x "${WORK}/npm-bin/npm"
+	run_brain_publish() {
+		local preserve="$1" prerelease="$2" version="$3"
+		NPM_ARGV="${WORK}/npm-argv"
+		env -i PATH="${WORK}/npm-bin:$PATH" NPM_ARGV="$NPM_ARGV" \
+			DRY_RUN=false PRESERVE_LATEST="$preserve" PRERELEASE="$prerelease" \
+			VERSION="$version" TARBALL="pipo-motius-brain-${version}.tgz" \
+			RUNNER_TEMP="$WORK" bash -c "$PUBLISH_SCRIPT" >"${WORK}/npm-publish.log" 2>&1
+		RC=$?
+	}
+	run_brain_publish true false 4.2.8
+	if [ "$RC" -eq 0 ] && grep -Fxq -- '--tag' "${WORK}/npm-argv" && grep -Fxq 'pipo-v4.2.8' "${WORK}/npm-argv"; then
+		ok "stable v4.2.8 backfill publishes under pipo-v4.2.8, not npm latest"
+	else
+		no "stable v4.2.8 backfill uses its isolated npm dist-tag" "exit ${RC}; argv: $(cat "${WORK}/npm-argv" 2>/dev/null); log: $(cat "${WORK}/npm-publish.log")"
+	fi
+	run_brain_publish false false 4.2.9
+	if [ "$RC" -eq 0 ] && ! grep -Fxq -- '--tag' "${WORK}/npm-argv"; then
+		ok "normal stable releases keep npm's default latest dist-tag"
+	else
+		no "normal stable release preserves existing npm latest behavior" "exit ${RC}; argv: $(cat "${WORK}/npm-argv" 2>/dev/null)"
+	fi
+	run_brain_publish true true 4.3.0-rc.1
+	if [ "$RC" -eq 0 ] && grep -Fxq -- '--tag' "${WORK}/npm-argv" && grep -Fxq 'next' "${WORK}/npm-argv" && ! grep -Fxq 'pipo-v4.3.0-rc.1' "${WORK}/npm-argv"; then
+		ok "prereleases keep using next even when the preservation input is true"
+	else
+		no "prerelease dist-tag behavior is unchanged" "exit ${RC}; argv: $(cat "${WORK}/npm-argv" 2>/dev/null)"
 	fi
 fi
 
